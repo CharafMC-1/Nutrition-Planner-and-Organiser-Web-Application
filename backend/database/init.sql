@@ -1,0 +1,3 @@
+CREATE TABLE Test(
+    IdTest INTEGER PRIMARY KEY
+);
