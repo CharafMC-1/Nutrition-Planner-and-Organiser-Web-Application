@@ -1,12 +1,15 @@
 import './App.css'
 import LoginPage from './pages/Login/LoginPage'
+import RegisterPage from './pages/Register/RegisterPage'
 
 function App() {
+  // No router yet: /signup shows Registration (blueprint screen 02); every other
+  // path keeps showing Login (screen 01). Replace with the team's router once added.
+  const isSignup = window.location.pathname.replace(/\/+$/, '') === '/signup'
 
   return (
     <>
-      {/* No router yet — the Login page (blueprint screen 01) is the only screen. */}
-      <LoginPage />
+      {isSignup ? <RegisterPage /> : <LoginPage />}
     </>
   )
 }
