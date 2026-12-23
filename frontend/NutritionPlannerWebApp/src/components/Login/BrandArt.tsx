@@ -1,18 +1,7 @@
-import { LeafIcon, SparkleIcon } from './icons'
-
-/**
- * Trust stats shown at the bottom of the brand panel. Copied from the design
- * blueprint (screen 01) — they are placeholder marketing figures and must be
- * confirmed by the product owner before a public launch.
- */
-const TRUST_STATS = [
-  { value: '120k+', label: 'meal plans generated' },
-  { value: '4.8 ★', label: 'average rating' },
-  { value: 'HIPAA-ready', label: 'health data security' },
-] as const
+/** Decorative SVG art for the Login brand panel. */
 
 /** Illustrated plate — stands in for licensed food photography (see blueprint handoff notes). */
-function Plate({ variant }: { variant: 'salmon' | 'salad' }) {
+export function Plate({ variant }: { variant: 'salmon' | 'salad' }) {
   return (
     <svg viewBox="0 0 200 160" className="login-plate" aria-hidden="true" focusable="false">
       {/* table-cloth stripes */}
@@ -72,7 +61,7 @@ function Plate({ variant }: { variant: 'salmon' | 'salad' }) {
   )
 }
 
-function GoalRing({ percent }: { percent: number }) {
+export function GoalRing({ percent }: { percent: number }) {
   const r = 15
   const c = 2 * Math.PI * r
   return (
@@ -98,7 +87,7 @@ function GoalRing({ percent }: { percent: number }) {
 }
 
 /** Decorative confetti: squiggles, rings, dots and sparkles. */
-function Confetti() {
+export function Confetti() {
   return (
     // Positions keep clear of the headline/sub-copy block (≈ x 56–470, y 130–250).
     <svg className="login-confetti" viewBox="0 0 600 900" preserveAspectRatio="xMinYMin slice" aria-hidden="true" focusable="false">
@@ -124,66 +113,5 @@ function Confetti() {
         <path d="M60 600l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" />
       </g>
     </svg>
-  )
-}
-
-export function LoginBrandPanel() {
-  return (
-    <aside className="login-brand" aria-label="About Nouri">
-      <span className="login-brand__blob login-brand__blob--top" aria-hidden="true" />
-      <span className="login-brand__blob login-brand__blob--bottom" aria-hidden="true" />
-      <Confetti />
-
-      <div className="login-brand__logo">
-        <span className="login-brand__logo-tile">
-          <LeafIcon size={18} />
-        </span>
-        <span className="login-brand__logo-word">nouri</span>
-      </div>
-
-      <div className="login-brand__copy">
-        <h2 className="login-brand__headline">Eat well, guided by AI.</h2>
-        <p className="login-brand__sub">
-          Personalized meal plans that adapt to your goals, health profile and taste — every
-          single day.
-        </p>
-      </div>
-
-      <div className="login-art" aria-hidden="true">
-        <div className="login-art__card login-art__card--back">
-          <Plate variant="salmon" />
-        </div>
-        <div className="login-art__card login-art__card--front">
-          <Plate variant="salad" />
-        </div>
-
-        <div className="login-chip login-chip--plan">
-          <span className="login-chip__icon">
-            <SparkleIcon size={14} />
-          </span>
-          <span>
-            <strong>Plan regenerated</strong>
-            <small>Low-GI · 7 days</small>
-          </span>
-        </div>
-
-        <div className="login-chip login-chip--goal">
-          <GoalRing percent={78} />
-          <span>
-            <strong>Daily goal</strong>
-            <small>1,443 of 1,850 kcal</small>
-          </span>
-        </div>
-      </div>
-
-      <dl className="login-brand__stats">
-        {TRUST_STATS.map((stat) => (
-          <div key={stat.label} className="login-brand__stat">
-            <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </aside>
   )
 }
