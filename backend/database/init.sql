@@ -401,6 +401,6 @@ CREATE TABLE Customization (
         REFERENCES UserAccount(id) ON DELETE CASCADE,
 
     FOREIGN KEY (meal_category_id)
-        REFERENCES MealCategory(id),
+        REFERENCES MealCategory(id)
 
 );
