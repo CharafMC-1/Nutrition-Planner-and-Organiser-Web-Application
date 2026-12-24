@@ -13,8 +13,6 @@ interface RegisterFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string
   label: string
   error?: string
-  /** Extra content after the error text, e.g. a "Log in instead" link. */
-  errorAction?: ReactNode
   /** Leading icon inside the input box. */
   icon?: ReactNode
   /** Content after the input inside the box (valid tick, show/hide toggle). */
@@ -33,7 +31,6 @@ export function RegisterField({
   id,
   label,
   error,
-  errorAction,
   icon,
   trailing,
   boxClassName,
@@ -64,12 +61,7 @@ export function RegisterField({
         {trailing}
       </div>
       {children}
-      {error && (
-        <FieldError id={errorId}>
-          {error}
-          {errorAction}
-        </FieldError>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
     </div>
   )
 }

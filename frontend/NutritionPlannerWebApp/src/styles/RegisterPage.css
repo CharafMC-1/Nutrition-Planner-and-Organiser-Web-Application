@@ -29,8 +29,7 @@
   min-width: 0;
 }
 
-/* Login's error line is a flex row, which swallows the space before an inline
-   "Log in instead" link; plain block flow keeps the sentence intact. */
+/* Login's error line is a flex row; Register's longer messages read better in block flow. */
 .register-page .login-field__error {
   display: block;
 }
@@ -164,12 +163,6 @@
 
 .register-consent .login-field__error {
   margin-left: 27px;
-}
-
-/* Long success message: keep the toast readable. */
-.register-page .login-toast {
-  max-width: 420px;
-  line-height: 1.4;
 }
 
 /* Below 1024 px Login makes every .login-checkbox a 44 px row; keep the consent text top-aligned. */

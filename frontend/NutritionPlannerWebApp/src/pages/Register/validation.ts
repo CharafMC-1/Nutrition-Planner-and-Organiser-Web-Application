@@ -12,13 +12,13 @@ export interface RegisterFields {
 export type RegisterFieldName = keyof RegisterFields
 export type RegisterFieldErrors = Partial<Record<RegisterFieldName | 'consent', string>>
 
-export const NAME_MAX_LENGTH = 50
+const NAME_MAX_LENGTH = 50
 
 // Any script's letters (e.g. "Layla", "ليلى", "Zoë"), plus inner spaces, hyphens,
 // apostrophes and periods ("Jean-Luc", "O'Brien", "St. John").
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}' .\u2019-]*$/u
 
-export function validateName(value: string, label: 'first name' | 'last name'): string | undefined {
+function validateName(value: string, label: 'first name' | 'last name'): string | undefined {
   const name = value.trim()
   if (name === '') return `Enter your ${label}`
   if (name.length > NAME_MAX_LENGTH) {
@@ -29,7 +29,7 @@ export function validateName(value: string, label: 'first name' | 'last name'): 
 }
 
 /** The three rules from the blueprint hint: "8+ chars · number · symbol". */
-export function passwordRules(password: string) {
+function passwordRules(password: string) {
   return {
     length: password.length >= 8,
     number: /\p{N}/u.test(password),
@@ -66,7 +66,7 @@ export const STRENGTH_LABELS: Record<PasswordScore, string> = {
   4: 'Very strong password',
 }
 
-export function validatePassword(value: string): string | undefined {
+function validatePassword(value: string): string | undefined {
   if (value === '') return 'Create a password'
   if (value.length > PASSWORD_MAX_LENGTH) {
     return `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer`

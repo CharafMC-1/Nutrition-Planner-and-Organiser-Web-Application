@@ -1,18 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { RegisterBrandPanel } from '../../components/Register/RegisterBrandPanel'
 import { RegisterForm } from '../../components/Register/RegisterForm'
-import { CheckCircleIcon } from '../Login/icons'
 import { REGISTER_ROUTES } from './routes'
-// Shared Nouri auth look (tokens, split layout, inputs, buttons, alerts, toast) comes
-// from the Login stylesheet, unchanged; RegisterPage.css only adds screen-02 pieces.
+// Shared Nouri auth look (tokens, split layout, inputs, buttons, alerts) comes from the
+// Login stylesheet, unchanged; RegisterPage.css only adds screen-02 pieces.
 import '../Login/LoginPage.css'
 import '../../styles/RegisterPage.css'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
 export default function RegisterPage() {
-  const [toast, setToast] = useState<string | null>(null)
-
   useEffect(() => {
     const previous = document.title
     document.title = 'Create your account · Nouri'
@@ -32,7 +29,7 @@ export default function RegisterPage() {
             <p className="login-subtitle">Start with a 14-day free Premium trial. No card required.</p>
           </header>
 
-          <RegisterForm onSuccess={setToast} />
+          <RegisterForm />
 
           <p className="login-switch">
             Already have an account?{' '}
@@ -47,15 +44,6 @@ export default function RegisterPage() {
           <a href={REGISTER_ROUTES.terms}>Terms</a>
         </footer>
       </main>
-
-      <div className="login-toast-region" role="status" aria-live="polite">
-        {toast && (
-          <div className="login-toast">
-            <CheckCircleIcon className="login-toast__icon" />
-            {toast}
-          </div>
-        )}
-      </div>
     </div>
   )
 }
