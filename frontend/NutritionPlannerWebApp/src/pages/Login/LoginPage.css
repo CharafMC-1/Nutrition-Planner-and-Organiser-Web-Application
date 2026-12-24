@@ -1,0 +1,3 @@
+/* The Login styles live in src/styles/LoginPage.css. This bridge keeps
+   `import '../Login/LoginPage.css'` (used by the Register page) working. */
+@import '../../styles/LoginPage.css';
