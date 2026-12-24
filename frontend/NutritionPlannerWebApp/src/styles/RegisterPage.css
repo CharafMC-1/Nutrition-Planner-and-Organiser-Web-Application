@@ -1,8 +1,9 @@
 /*
  * Registration page — Design Blueprint screen 02.
- * Layout, tokens and shared controls come from ../Login/LoginPage.css (the page root
- * carries both .login-page and .register-page). This file only adds what screen 02
- * has and screen 01 doesn't, scoped under .register-page.
+ * Layout, tokens and shared controls come from the Login stylesheet, which
+ * RegisterPage.tsx imports first (the page root carries both .login-page and
+ * .register-page). This file only adds what screen 02 has and screen 01 doesn't,
+ * scoped under .register-page.
  */
 
 /* "Same split layout; 440px form with two-column name row." */
