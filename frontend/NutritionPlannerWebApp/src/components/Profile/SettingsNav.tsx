@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from 'react'
-import { LeafIcon, LockIcon } from '../Login/icons'
-import { BellIcon, HeartPulseIcon, LayersIcon, StarIcon, UserIcon } from './icons'
-import { APP_ROUTES } from './routes'
+import { LeafIcon, LockIcon } from '../../pages/Login/icons'
+import { BellIcon, HeartPulseIcon, LayersIcon, StarIcon, UserIcon } from '../../pages/Profile/icons'
+import { APP_ROUTES } from '../../pages/Profile/routes'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 

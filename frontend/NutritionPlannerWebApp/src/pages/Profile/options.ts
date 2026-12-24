@@ -1,4 +1,4 @@
-import type { Sex, UnitSystem } from '../../services/profileService'
+import type { Sex, UnitSystem } from './profile'
 
 export interface Option<T extends string = string> {
   value: T

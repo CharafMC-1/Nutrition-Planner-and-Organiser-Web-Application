@@ -1,13 +1,29 @@
 import { validateEmail } from '../Login/validation'
-import { validateName } from '../Register/validation'
-import { AVATAR_MAX_BYTES, AVATAR_TYPES } from '../../services/profileService'
-import type { EditableField, EditableProfile } from '../../services/profileService'
+import type { EditableField, EditableProfile } from './profile'
 
 export type ProfileFieldErrors = Partial<Record<EditableField, string>>
 
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024
+const AVATAR_TYPES = ['image/jpeg', 'image/png']
+
+const NAME_MAX_LENGTH = 50
 export const DISPLAY_NAME_MAX = 50
 export const BIO_MAX = 300
 export const MIN_AGE = 13
+
+// Same rule as the Register page: any script's letters (e.g. "Layla", "ليلى", "Zoë"),
+// plus inner spaces, hyphens, apostrophes and periods ("Jean-Luc", "O'Brien", "St. John").
+const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}' .\u2019-]*$/u
+
+function validateName(value: string, label: 'first name' | 'last name'): string | undefined {
+  const name = value.trim()
+  if (name === '') return `Enter your ${label}`
+  if (name.length > NAME_MAX_LENGTH) {
+    return `${label[0].toUpperCase()}${label.slice(1)} must be ${NAME_MAX_LENGTH} characters or fewer`
+  }
+  if (!NAME_PATTERN.test(name)) return 'Use letters, spaces, hyphens or apostrophes only'
+  return undefined
+}
 
 export function validateDisplayName(value: string): string | undefined {
   const name = value.trim()
@@ -75,7 +91,7 @@ export function validateProfile(values: EditableProfile): ProfileFieldErrors {
 }
 
 export function validateAvatarFile(file: File): string | undefined {
-  if (!(AVATAR_TYPES as readonly string[]).includes(file.type)) return 'Choose a JPG or PNG image'
+  if (!AVATAR_TYPES.includes(file.type)) return 'Choose a JPG or PNG image'
   if (file.size > AVATAR_MAX_BYTES) return 'That photo is larger than 5 MB'
   return undefined
 }

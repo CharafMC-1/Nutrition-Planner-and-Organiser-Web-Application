@@ -562,12 +562,6 @@ a.app-user:hover {
   box-shadow: none;
 }
 
-/* While saving (not while loading), the busy button keeps full colour. */
-.pf-card[data-saving] .pf-btn--primary:disabled {
-  opacity: 1;
-  cursor: progress;
-}
-
 .pf-btn--tint {
   height: 36px;
   padding: 0 14px;
@@ -605,21 +599,6 @@ a.app-user:hover {
 
 .pf-btn--danger:hover {
   filter: brightness(0.93);
-}
-
-.pf-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2.5px solid rgba(255, 255, 255, 0.4);
-  border-top-color: var(--white);
-  border-radius: 50%;
-  animation: pf-spin 0.8s linear infinite;
-}
-
-@keyframes pf-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Photo row */
@@ -824,16 +803,6 @@ a.app-user:hover {
   resize: vertical;
 }
 
-/* Direct controls only — a select's disabled placeholder <option> must not count. */
-.pf-input:has(> :is(input, select, textarea):disabled) {
-  background: #fcf9f7;
-}
-
-.pf-input > :is(input, select, textarea):disabled {
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
 .pf-badge {
   flex: none;
   padding: 3px 9px;
@@ -865,7 +834,7 @@ a.app-user:hover {
   color: var(--muted);
 }
 
-/* Banners (demo mode, save errors) */
+/* Demo-mode banner */
 .pf-banner {
   display: flex;
   align-items: flex-start;
@@ -894,101 +863,6 @@ a.app-user:hover {
 
 .pf-banner--info svg {
   color: #c06a13;
-}
-
-.pf-banner--error {
-  color: #8e2a25;
-  background: var(--error-tint);
-}
-
-.pf-banner--error svg {
-  color: var(--error);
-}
-
-.pf-banner a {
-  font-weight: 600;
-  color: inherit;
-}
-
-.pf-alert-region:empty {
-  display: none;
-}
-
-/* Loading skeletons */
-.skeleton {
-  display: block;
-  background: linear-gradient(90deg, #f4ebe6 0%, #fbf6f2 50%, #f4ebe6 100%);
-  background-size: 200% 100%;
-  border-radius: 6px;
-  animation: pf-shimmer 1.4s ease-in-out infinite;
-}
-
-.app-avatar.skeleton {
-  border-radius: 50%;
-}
-
-.skeleton--text {
-  height: 12px;
-  margin: 3px 0;
-}
-
-.skeleton--input {
-  height: 46px;
-  margin-top: 8px;
-  border-radius: var(--radius-input);
-}
-
-.pf-skeleton .pf-photo__body {
-  gap: 6px;
-}
-
-@keyframes pf-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-/* Load error */
-.pf-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 56px 32px;
-  text-align: center;
-}
-
-.pf-state__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 14px;
-  color: var(--error);
-  background: var(--error-tint);
-  border-radius: 50%;
-}
-
-.pf-state__text {
-  max-width: 420px;
-  margin: 6px 0 18px;
-  color: var(--muted);
-}
-
-.pf-state__dev {
-  max-width: 460px;
-  margin: -8px 0 18px;
-  padding: 10px 12px;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  background: #fbf6f2;
-  border-radius: 10px;
-}
-
-.pf-state__dev code {
-  font-size: 12px;
 }
 
 /* Toast */
@@ -1347,9 +1221,5 @@ a.app-user:hover {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
-  }
-
-  .pf-spinner {
-    animation: pf-spin 1.6s linear infinite !important;
   }
 }

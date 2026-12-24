@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react'
-import { LeafIcon, SparkleIcon, ArrowRightIcon } from '../Login/icons'
+import { LeafIcon, SparkleIcon, ArrowRightIcon } from '../../pages/Login/icons'
 import {
   BarChartIcon,
   BellIcon,
@@ -14,16 +14,16 @@ import {
   GridIcon,
   LogOutIcon,
   PlusIcon,
-} from './icons'
-import { APP_ROUTES } from './routes'
+} from '../../pages/Profile/icons'
+import { APP_ROUTES } from '../../pages/Profile/routes'
 
 /*
  * Signed-in app shell from blueprint screen 35 (+ responsive rules, pages 54–55):
  *   ≥1366 px  full 248 px sidebar
  *   ≥768 px   icon rail (80 px laptop incl. 1280 / 76 px tablet) with tooltips
  *   <768 px   bottom tab bar (Home, Plans, + Log, Tracker, Coach); Settings via avatar
- * Kept inside the Profile page folder because it is the only app page so far;
- * promote it to src/components when the Dashboard and other pages need it.
+ * Only the Profile page uses it so far; move it to a shared folder when the
+ * Dashboard and other app pages need it.
  */
 
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
@@ -63,8 +63,7 @@ export interface ShellUser {
 interface AppShellProps {
   breadcrumb: { label: string; href?: string }[]
   title: string
-  /** null while the profile is loading. */
-  user: ShellUser | null
+  user: ShellUser
   children: ReactNode
 }
 
@@ -167,24 +166,14 @@ export function AppShell({ breadcrumb, title, user, children }: AppShellProps) {
             <button type="button" className="app-icon-btn" aria-label="Notifications" disabled>
               <BellIcon size={18} />
             </button>
-            {user ? (
-              <a className="app-user" href={APP_ROUTES.settings.personal} aria-label={`${user.name} — settings`}>
-                <Avatar user={user} size="sm" />
-                <span className="app-user__text">
-                  <span className="app-user__name">{user.name}</span>
-                  {user.plan && <span className="app-user__plan">{user.plan} plan</span>}
-                </span>
-                <ChevronDownIcon size={16} className="app-user__chevron" />
-              </a>
-            ) : (
-              <span className="app-user app-user--loading" aria-hidden="true">
-                <span className="app-avatar app-avatar--sm skeleton" />
-                <span className="app-user__text">
-                  <span className="skeleton skeleton--text" style={{ width: 96 }} />
-                  <span className="skeleton skeleton--text" style={{ width: 70 }} />
-                </span>
+            <a className="app-user" href={APP_ROUTES.settings.personal} aria-label={`${user.name} — settings`}>
+              <Avatar user={user} size="sm" />
+              <span className="app-user__text">
+                <span className="app-user__name">{user.name}</span>
+                {user.plan && <span className="app-user__plan">{user.plan} plan</span>}
               </span>
-            )}
+              <ChevronDownIcon size={16} className="app-user__chevron" />
+            </a>
           </div>
         </header>
 
