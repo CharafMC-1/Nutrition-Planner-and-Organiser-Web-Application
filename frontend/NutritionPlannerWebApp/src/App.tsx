@@ -7,12 +7,14 @@ import LoginPage from './pages/Login/LoginPage'
 import ProfilePage from './pages/Profile/ProfilePage'
 import { APP_ROUTES } from './pages/Profile/routes'
 import ComingSoonPage from './pages/ComingSoon/ComingSoonPage'
+import NutritionGoalsPage from './pages/Onboarding/NutritionGoalsPage'
 import RegisterPage from './pages/Register/RegisterPage'
 
 // Signed-in pages. Each is wrapped in RequireAuth (a no-op in demo mode).
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
+  [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
 }
 
 // Pages that are linked from the app but not built yet: they get a clear placeholder instead of the Login screen.
