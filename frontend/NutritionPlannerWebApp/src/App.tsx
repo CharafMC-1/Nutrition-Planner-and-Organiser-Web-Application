@@ -21,6 +21,7 @@ import ProgressPage from './pages/Progress/ProgressPage'
 import RegisterPage from './pages/Register/RegisterPage'
 import CalorieTrackerPage from './pages/Tracker/CalorieTrackerPage'
 import MacroTrackerPage from './pages/Tracker/MacroTrackerPage'
+import WaterTrackerPage from './pages/Tracker/WaterTrackerPage'
 
 // Signed-in pages. Each is wrapped in RequireAuth (a no-op in demo mode).
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
@@ -29,6 +30,7 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   [APP_ROUTES.dashboard]: () => <DashboardPage />,
   [APP_ROUTES.nutritionTracker]: () => <CalorieTrackerPage />,
   [APP_ROUTES.macros]: () => <MacroTrackerPage />,
+  [APP_ROUTES.water]: () => <WaterTrackerPage />,
   [APP_ROUTES.foodDiary]: () => <FoodDiaryPage />,
   [APP_ROUTES.logFood]: () => <FoodSearchPage />,
   [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
