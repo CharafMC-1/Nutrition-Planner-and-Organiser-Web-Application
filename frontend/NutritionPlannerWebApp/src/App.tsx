@@ -9,6 +9,11 @@ import LoginPage from './pages/Login/LoginPage'
 import ProfilePage from './pages/Profile/ProfilePage'
 import { APP_ROUTES } from './pages/Profile/routes'
 import ComingSoonPage from './pages/ComingSoon/ComingSoonPage'
+import DailyPlanPage from './pages/Plans/DailyPlanPage'
+import MonthlyPlanPage from './pages/Plans/MonthlyPlanPage'
+import PlanConfigPage from './pages/Plans/PlanConfigPage'
+import PlanGeneratorPage from './pages/Plans/PlanGeneratorPage'
+import WeeklyPlanPage from './pages/Plans/WeeklyPlanPage'
 import NutritionGoalsPage from './pages/Onboarding/NutritionGoalsPage'
 import RegisterPage from './pages/Register/RegisterPage'
 
@@ -19,6 +24,12 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   [APP_ROUTES.foodDiary]: () => <FoodDiaryPage />,
   [APP_ROUTES.logFood]: () => <FoodSearchPage />,
   [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
+  [APP_ROUTES.planGenerator]: () => <PlanGeneratorPage />,
+  [APP_ROUTES.planConfigure]: () => <PlanConfigPage />,
+  [APP_ROUTES.mealPlans]: () => <DailyPlanPage />,
+  [APP_ROUTES.planDay]: () => <DailyPlanPage />,
+  [APP_ROUTES.planWeek]: () => <WeeklyPlanPage />,
+  [APP_ROUTES.planMonth]: () => <MonthlyPlanPage />,
 }
 
 // Pages that are linked from the app but not built yet: they get a clear placeholder instead of the Login screen.
