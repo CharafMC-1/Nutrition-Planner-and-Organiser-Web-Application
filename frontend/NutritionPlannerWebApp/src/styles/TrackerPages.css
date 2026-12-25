@@ -1,0 +1,425 @@
+/* Calorie, macro and water trackers — blueprint screens 24, 25, 28 (PDF pp. 36, 37, 40). */
+
+.trk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.trk-grid--macros {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+/* Calorie equation */
+.trk-equation {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 18px 22px;
+}
+.trk-equation__term {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.trk-equation__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.trk-equation__term strong {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.trk-equation__term strong.is-accent {
+  color: var(--guava);
+}
+.trk-equation__op {
+  font-size: 16px;
+  color: var(--placeholder);
+}
+
+/* Exercise */
+.trk-exercise {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trk-exercise li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.trk-exercise li:last-child {
+  border-bottom: 0;
+}
+.trk-exercise li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.trk-exercise li span:not(.trk-exercise__icon) {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.trk-exercise__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #e2573f;
+  background: var(--error-tint);
+  border-radius: 10px;
+}
+.trk-exercise__kcal {
+  font-size: 13px;
+  color: #e2573f;
+}
+
+/* Net calories */
+.trk-net {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.trk-net > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.trk-net__pct {
+  font-size: 24px;
+}
+.trk-net__value {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.trk-meals {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Macro rings */
+.trk-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.trk-ringcard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.trk-ringcard strong {
+  font-variant-numeric: tabular-nums;
+}
+.trk-ringcard__value {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.trk-ringcard__value small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.trk-note {
+  font-size: 12px;
+  font-weight: 500;
+}
+.trk-note--mango {
+  color: var(--mango-text);
+}
+.trk-note--green {
+  color: var(--green-text);
+}
+.trk-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.trk-tip__text {
+  flex: 1;
+  min-width: 160px;
+}
+.trk-tip__text strong {
+  font-size: 13px;
+}
+.trk-tip__text p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.trk-tip__ideas {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 10px 0 0 18px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* Water */
+.wat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.wat-main {
+  display: flex;
+  gap: 28px;
+}
+.wat-bottle {
+  flex: none;
+  width: 124px;
+}
+.wat-bottle__cap {
+  display: block;
+  width: 44px;
+  height: 14px;
+  margin: 0 auto;
+  background: #b9cfe2;
+  border-radius: 5px 5px 0 0;
+}
+.wat-bottle__body {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  background: #eef4fa;
+  border: 2px solid #c9dcee;
+  border-radius: 34px 34px 28px 28px;
+}
+.wat-bottle__water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, #5b9bd0, #3f7fb8);
+  transition: height 700ms var(--ease-out);
+}
+.wat-bottle__water::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -10%;
+  width: 120%;
+  height: 16px;
+  background: #5b9bd0;
+  border-radius: 50%;
+  animation: wat-wave 3s ease-in-out infinite alternate;
+}
+@keyframes wat-wave {
+  to {
+    transform: translateX(8%);
+  }
+}
+.wat-bottle__mark {
+  position: absolute;
+  right: 8px;
+  font-size: 10.5px;
+  color: rgba(58, 43, 51, 0.5);
+}
+.wat-bottle__label {
+  position: absolute;
+  inset: 0 36px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  text-align: center;
+}
+.wat-bottle__label strong {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 6px rgba(20, 50, 80, 0.35);
+}
+.wat-bottle__label span {
+  font-size: 12px;
+}
+.wat-side {
+  flex: 1;
+  min-width: 0;
+}
+.wat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+.wat-tile svg {
+  color: var(--blue);
+}
+.wat-tile span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.wat-tile:hover {
+  background: #f4f8fc;
+}
+.wat-tile[aria-pressed='true'] {
+  background: #eef4fa;
+  border-color: var(--blue);
+}
+.wat-custom {
+  margin-top: 12px;
+}
+.wat-remind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #fff6ec;
+  border-radius: 12px;
+}
+.wat-remind div {
+  display: flex;
+  flex-direction: column;
+}
+.wat-remind strong {
+  font-size: 12.5px;
+}
+.wat-remind span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.wat-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wat-log li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wat-log li:last-child {
+  border-bottom: 0;
+}
+.wat-log li > div:not(.ap-rowmenu) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.wat-log li span:not(.wat-log__icon) {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.wat-log__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--blue);
+  background: var(--blue-tint);
+  border-radius: 9px;
+}
+
+@media (max-width: 1023px) {
+  .trk-grid,
+  .trk-grid--macros,
+  .wat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trk-rings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .trk-equation {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+  .trk-equation__term strong {
+    font-size: 22px;
+  }
+  .trk-net {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wat-main {
+    flex-direction: column;
+    align-items: center;
+  }
+  .wat-side {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wat-bottle__water,
+  .wat-bottle__water::before {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Phones: keep the title and bell/avatar on the first row and move the Calories / Macros / Water tabs to their own row. */
+@media (max-width: 640px) {
+  .app-topbar:has(.app-topbar__actions > .ap-seg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .app-topbar:has(.app-topbar__actions > .ap-seg) .app-topbar__actions {
+    display: contents;
+  }
+  .app-topbar:has(.app-topbar__actions > .ap-seg) .app-topbar__title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .app-topbar:has(.app-topbar__actions > .ap-seg) .ap-seg {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .app-topbar:has(.app-topbar__actions > .ap-seg) .ap-seg__item {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .ap-days {
+    width: 100%;
+    gap: 4px;
+  }
+  .ap-days__item {
+    flex: 1;
+    min-width: 0;
+  }
+}

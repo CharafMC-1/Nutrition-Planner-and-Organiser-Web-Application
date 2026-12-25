@@ -1,0 +1,109 @@
+/* Progress dashboard (screen 31) and nutrition history (screen 34). Tokens from `.profile-page`. */
+
+/* ---------- Progress ---------- */
+.prog-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+.prog-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.prog-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+a.prog-kpi:hover { box-shadow: var(--card-shadow), 0 0 0 2px var(--guava-100); }
+.prog-kpi .ap-kpi__foot { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.prog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+.prog-macro { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+.prog-macro > div:last-child { flex: 1; }
+.prog-macro__row { margin-bottom: 10px; }
+.prog-macro__row > div { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; font-weight: 600; }
+.prog-body { margin: 10px 0 0; }
+.prog-body div { display: flex; justify-content: space-between; padding: 9px 0; font-size: 14px; border-top: 1px solid var(--line); }
+.prog-body div:first-child { border-top: 0; }
+.prog-body dt { color: var(--muted); }
+.prog-body dd { margin: 0; display: flex; gap: 10px; }
+.prog-body__delta { min-width: 52px; text-align: right; font-size: 12px; font-weight: 600; color: #2f6b3c; }
+.prog-ach { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; text-align: center; }
+.prog-ach li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; }
+.prog-ach small { font-size: 12px; color: var(--muted); }
+.prog-ach__badge { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; color: var(--guava-deep); background: var(--guava-100); border-radius: 16px; }
+.prog-ach li:nth-child(2) .prog-ach__badge { color: #2f6b3c; background: var(--green-tint); }
+.prog-ach li:nth-child(3) .prog-ach__badge { color: var(--blue); background: var(--blue-tint); }
+.prog-ach li:nth-child(4) .prog-ach__badge { color: #6a57c9; background: #eeeafc; }
+.prog-ach li.is-locked { opacity: 0.55; }
+.prog-ach li.is-locked .prog-ach__badge { color: var(--muted); background: #f1ebe8; }
+
+/* ---------- History ---------- */
+.hist-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.hist-search, .hist-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+.hist-search { flex: 1; min-width: 200px; }
+.hist-search:focus-within, .hist-select:focus-within { border-color: var(--guava); }
+.hist-search input, .hist-select select { font: inherit; color: var(--ink); background: none; border: 0; outline: 0; }
+.hist-search input { flex: 1; min-width: 0; }
+.hist-select select { padding-right: 4px; font-weight: 600; cursor: pointer; }
+.hist-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.hist-tile { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; font-size: 13px; color: var(--muted); }
+.hist-tile strong { font-size: 18px; color: var(--ink); }
+.hist-table__date { font-weight: 600; color: var(--ink); text-decoration: none; }
+.hist-table__date:hover { color: var(--guava-deep); }
+.hist-table__bar { width: 120px; }
+.hist-table__bar .ap-bar { display: block; width: 100%; }
+.hist-table__go { width: 28px; height: 28px; border-color: transparent; background: transparent; }
+.hist-over { background: #d64545; }
+.hist-chart { padding: 18px; }
+.hist-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.hist-pager__n { font-size: 13px; font-weight: 600; }
+.hist-pager__n[aria-current='page'] { color: var(--white); background: var(--guava); border-color: var(--guava); }
+.hist-flip { transform: rotate(180deg); }
+.hist-pager .ap-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (max-width: 1100px) {
+  .prog-kpis, .hist-tiles { grid-template-columns: repeat(2, 1fr); }
+  .prog-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .prog-kpis, .hist-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .prog-ach { grid-template-columns: repeat(3, 1fr); }
+  .prog-macro { flex-direction: column; align-items: stretch; }
+}
+
+/* The table turns into one card per day below 900px, before its columns start to wrap. */
+@media (max-width: 900px) {
+  .hist-table thead, .hist-table td.hist-table__bar { display: none; }
+  .hist-table tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 20px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .hist-table td { display: flex; justify-content: space-between; padding: 0; border: 0; font-size: 13px; }
+  .hist-table td[data-label]::before { content: attr(data-label); color: var(--muted); margin-right: 8px; }
+}

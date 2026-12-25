@@ -3,6 +3,7 @@ import './App.css'
 import type { ShellSection } from './components/Profile/AppShell'
 import { RequireAuth } from './auth/RequireAuth'
 import { SignOut } from './auth/SignOut'
+import DashboardPage from './pages/Dashboard/DashboardPage'
 import FoodDiaryPage from './pages/Food/FoodDiaryPage'
 import FoodSearchPage from './pages/Food/FoodSearchPage'
 import LoginPage from './pages/Login/LoginPage'
@@ -15,15 +16,24 @@ import PlanConfigPage from './pages/Plans/PlanConfigPage'
 import PlanGeneratorPage from './pages/Plans/PlanGeneratorPage'
 import WeeklyPlanPage from './pages/Plans/WeeklyPlanPage'
 import NutritionGoalsPage from './pages/Onboarding/NutritionGoalsPage'
+import HistoryPage from './pages/Progress/HistoryPage'
+import ProgressPage from './pages/Progress/ProgressPage'
 import RegisterPage from './pages/Register/RegisterPage'
+import CalorieTrackerPage from './pages/Tracker/CalorieTrackerPage'
+import MacroTrackerPage from './pages/Tracker/MacroTrackerPage'
 
 // Signed-in pages. Each is wrapped in RequireAuth (a no-op in demo mode).
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
+  [APP_ROUTES.dashboard]: () => <DashboardPage />,
+  [APP_ROUTES.nutritionTracker]: () => <CalorieTrackerPage />,
+  [APP_ROUTES.macros]: () => <MacroTrackerPage />,
   [APP_ROUTES.foodDiary]: () => <FoodDiaryPage />,
   [APP_ROUTES.logFood]: () => <FoodSearchPage />,
   [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
+  [APP_ROUTES.progress]: () => <ProgressPage />,
+  [APP_ROUTES.history]: () => <HistoryPage />,
   [APP_ROUTES.planGenerator]: () => <PlanGeneratorPage />,
   [APP_ROUTES.planConfigure]: () => <PlanConfigPage />,
   [APP_ROUTES.mealPlans]: () => <DailyPlanPage />,
