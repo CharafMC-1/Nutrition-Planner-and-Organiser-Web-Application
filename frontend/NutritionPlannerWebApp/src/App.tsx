@@ -3,6 +3,8 @@ import './App.css'
 import type { ShellSection } from './components/Profile/AppShell'
 import { RequireAuth } from './auth/RequireAuth'
 import { SignOut } from './auth/SignOut'
+import FoodDiaryPage from './pages/Food/FoodDiaryPage'
+import FoodSearchPage from './pages/Food/FoodSearchPage'
 import LoginPage from './pages/Login/LoginPage'
 import ProfilePage from './pages/Profile/ProfilePage'
 import { APP_ROUTES } from './pages/Profile/routes'
@@ -14,6 +16,8 @@ import RegisterPage from './pages/Register/RegisterPage'
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
+  [APP_ROUTES.foodDiary]: () => <FoodDiaryPage />,
+  [APP_ROUTES.logFood]: () => <FoodSearchPage />,
   [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
 }
 
