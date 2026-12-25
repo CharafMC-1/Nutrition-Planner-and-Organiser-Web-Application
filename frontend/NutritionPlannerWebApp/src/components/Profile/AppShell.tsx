@@ -16,19 +16,24 @@ import {
   PlusIcon,
 } from '../../pages/Profile/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
+import '../../styles/ProfilePage.css'
 
 /*
  * Signed-in app shell from blueprint screen 35 (+ responsive rules, pages 54–55):
  *   ≥1366 px  full 248 px sidebar
  *   ≥768 px   icon rail (80 px laptop incl. 1280 / 76 px tablet) with tooltips
  *   <768 px   bottom tab bar (Home, Plans, + Log, Tracker, Coach); Settings via avatar
- * Only the Profile page uses it so far; move it to a shared folder when the
- * Dashboard and other app pages need it.
+ * Shared by every signed-in page (see AppPage). The design tokens it relies on come from the
+ * `.profile-page` class on an ancestor, so wrap it in that (AppPage does).
  */
 
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 
+/** Which sidebar item is highlighted. */
+export type ShellSection = 'dashboard' | 'mealPlans' | 'planGenerator' | 'nutritionTracker' | 'foodDiary' | 'assistant' | 'progress' | 'reports' | 'settings'
+
 interface NavItem {
+  id?: ShellSection
   label: string
   href: string
   icon: Icon
@@ -36,14 +41,14 @@ interface NavItem {
 }
 
 const MENU: NavItem[] = [
-  { label: 'Dashboard', href: APP_ROUTES.dashboard, icon: GridIcon },
-  { label: 'Meal Plans', href: APP_ROUTES.mealPlans, icon: CalendarIcon },
-  { label: 'Plan Generator', href: APP_ROUTES.planGenerator, icon: SparkleIcon },
-  { label: 'Nutrition Tracker', href: APP_ROUTES.nutritionTracker, icon: FlameIcon },
-  { label: 'Food Diary', href: APP_ROUTES.foodDiary, icon: BookIcon },
-  { label: 'AI Assistant', href: APP_ROUTES.assistant, icon: ChatIcon, badge: 'New' },
-  { label: 'Progress', href: APP_ROUTES.progress, icon: BarChartIcon },
-  { label: 'Reports', href: APP_ROUTES.reports, icon: FileTextIcon },
+  { id: 'dashboard', label: 'Dashboard', href: APP_ROUTES.dashboard, icon: GridIcon },
+  { id: 'mealPlans', label: 'Meal Plans', href: APP_ROUTES.mealPlans, icon: CalendarIcon },
+  { id: 'planGenerator', label: 'Plan Generator', href: APP_ROUTES.planGenerator, icon: SparkleIcon },
+  { id: 'nutritionTracker', label: 'Nutrition Tracker', href: APP_ROUTES.nutritionTracker, icon: FlameIcon },
+  { id: 'foodDiary', label: 'Food Diary', href: APP_ROUTES.foodDiary, icon: BookIcon },
+  { id: 'assistant', label: 'AI Assistant', href: APP_ROUTES.assistant, icon: ChatIcon, badge: 'New' },
+  { id: 'progress', label: 'Progress', href: APP_ROUTES.progress, icon: BarChartIcon },
+  { id: 'reports', label: 'Reports', href: APP_ROUTES.reports, icon: FileTextIcon },
 ]
 
 const TABS: NavItem[] = [
@@ -63,7 +68,13 @@ export interface ShellUser {
 interface AppShellProps {
   breadcrumb: { label: string; href?: string }[]
   title: string
+  /** Optional line under the title (e.g. the dashboard greeting's summary). */
+  subtitle?: string
   user: ShellUser
+  /** Highlighted sidebar item; the Settings pages are the default. */
+  active?: ShellSection
+  /** Extra top-bar controls (e.g. a page's primary action), shown before the bell. */
+  actions?: ReactNode
   children: ReactNode
 }
 
@@ -91,7 +102,7 @@ function SidebarLink({ item, current }: { item: NavItem; current?: boolean }) {
   )
 }
 
-export function AppShell({ breadcrumb, title, user, children }: AppShellProps) {
+export function AppShell({ breadcrumb, title, subtitle, user, active = 'settings', actions, children }: AppShellProps) {
   return (
     <div className="app-shell">
       <aside className="app-sidebar" aria-label="Main">
@@ -109,18 +120,17 @@ export function AppShell({ breadcrumb, title, user, children }: AppShellProps) {
           <ul>
             {MENU.map((item) => (
               <li key={item.label}>
-                <SidebarLink item={item} />
+                <SidebarLink item={item} current={item.id === active} />
               </li>
             ))}
           </ul>
           <p className="app-nav__heading">Account</p>
           <ul>
             <li>
-              <SidebarLink item={{ label: 'Settings', href: APP_ROUTES.settings.personal, icon: GearIcon }} current />
+              <SidebarLink item={{ label: 'Settings', href: APP_ROUTES.settings.personal, icon: GearIcon }} current={active === 'settings'} />
             </li>
             <li>
-              {/* No logout endpoint yet — this only navigates to the Login page. */}
-              <SidebarLink item={{ label: 'Log out', href: APP_ROUTES.login, icon: LogOutIcon }} />
+              <SidebarLink item={{ label: 'Log out', href: APP_ROUTES.logout, icon: LogOutIcon }} />
             </li>
           </ul>
         </nav>
@@ -141,6 +151,7 @@ export function AppShell({ breadcrumb, title, user, children }: AppShellProps) {
       <div className="app-main">
         <header className="app-topbar">
           <div className="app-topbar__titles">
+            {breadcrumb.length > 0 && (
             <nav aria-label="Breadcrumb" className="app-breadcrumb">
               <ol>
                 {breadcrumb.map((crumb, i) => {
@@ -158,10 +169,13 @@ export function AppShell({ breadcrumb, title, user, children }: AppShellProps) {
                 })}
               </ol>
             </nav>
+            )}
             <h1 className="app-topbar__title">{title}</h1>
+            {subtitle && <p className="app-topbar__subtitle">{subtitle}</p>}
           </div>
 
           <div className="app-topbar__actions">
+            {actions}
             {/* Notifications panel isn't built yet; no unread dot without a real count. */}
             <button type="button" className="app-icon-btn" aria-label="Notifications" disabled>
               <BellIcon size={18} />

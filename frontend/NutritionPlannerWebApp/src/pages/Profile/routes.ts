@@ -17,7 +17,16 @@ export const APP_ROUTES = {
   assistant: '/assistant', // p. 41
   progress: '/progress', // p. 43
   reports: '/reports', // pp. 44–45
-  login: '/login', // p. 13 — used for "Log out" until a logout API exists
+  login: '/login', // p. 13
+  nutritionGoals: '/onboarding', // p. 20 (onboarding step 3)
+  macros: '/tracker/macros', // p. 37
+  water: '/tracker/water', // p. 40
+  history: '/history', // p. 46
+  planConfigure: '/plans/new/configure', // p. 28
+  planDay: '/plans/active/day', // p. 29
+  planWeek: '/plans/active/week', // p. 30
+  planMonth: '/plans/active/month', // p. 31
+  logout: '/logout', // not a screen: ends the session, then shows Login
   settings: {
     personal: '/settings/personal', // p. 47 (screen 35, this page)
     health: '/settings/health', // p. 48

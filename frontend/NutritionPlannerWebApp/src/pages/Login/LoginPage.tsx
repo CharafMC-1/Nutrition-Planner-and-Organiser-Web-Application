@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FocusEvent, FormEvent } from 'react'
+import { useAuth } from '../../auth/authContext'
 import { AuthError, login } from '../../services/authService'
 import type { AuthErrorKind } from '../../services/authService'
 import { LoginBrandPanel } from './LoginBrandPanel'
@@ -81,6 +82,7 @@ export default function LoginPage() {
   const passwordId = `${ids}-password`
   const rememberId = `${ids}-remember`
 
+  const { signIn } = useAuth()
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
@@ -181,6 +183,7 @@ export default function LoginPage() {
     try {
       const result = await login({ email, password: fields.password, rememberMe })
 
+      signIn(result.user ?? {}, rememberMe)
       writeStorage(window.localStorage, REMEMBERED_EMAIL_KEY, rememberMe ? email : null)
       writeStorage(window.sessionStorage, LOCKED_UNTIL_KEY, null)
       setFailedAttempts(0)

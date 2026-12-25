@@ -50,6 +50,20 @@ export class AuthError extends Error {
 
 const REQUEST_TIMEOUT_MS = 15_000
 
+/**
+ * Hard-coded account for testing the app locally. It only exists in the dev server
+ * (`import.meta.env.DEV`) — Vite removes it from production builds — and never contacts a server.
+ */
+const LOCAL_TEST_ACCOUNT = {
+  email: 'test@nouri.local',
+  password: 'Test@1234',
+  user: { id: 'local-test', firstName: 'Layla', email: 'test@nouri.local', onboardingComplete: true },
+}
+
+function isLocalTestLogin({ email, password }: LoginRequest): boolean {
+  return import.meta.env.DEV && email.toLowerCase() === LOCAL_TEST_ACCOUNT.email && password === LOCAL_TEST_ACCOUNT.password
+}
+
 function getLoginUrl(): string | undefined {
   const url = import.meta.env.VITE_AUTH_LOGIN_URL as string | undefined
   return url && url.trim() !== '' ? url.trim() : undefined
@@ -74,6 +88,8 @@ async function readMessage(res: Response): Promise<string | undefined> {
 }
 
 export async function login(request: LoginRequest): Promise<LoginResponse> {
+  if (isLocalTestLogin(request)) return { user: LOCAL_TEST_ACCOUNT.user }
+
   const url = getLoginUrl()
   if (!url) {
     throw new AuthError(
