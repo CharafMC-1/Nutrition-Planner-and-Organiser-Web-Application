@@ -6,8 +6,6 @@ import type { RegisterFieldErrors, RegisterFieldName, RegisterFields } from '../
 import { ConsentCheckbox } from './ConsentCheckbox'
 import { PasswordField } from './PasswordField'
 import { RegisterField } from './RegisterField'
-import { SocialSignUpButtons } from './SocialSignUpButtons'
-import type { SocialProvider } from './SocialSignUpButtons'
 
 const FIELD_ORDER: readonly RegisterFieldName[] = ['firstName', 'lastName', 'email', 'password']
 const EMPTY_FIELDS: RegisterFields = { firstName: '', lastName: '', email: '', password: '' }
@@ -54,10 +52,6 @@ export function RegisterForm() {
     if (errors.consent) setErrors((prev) => ({ ...prev, consent: validateConsent(checked) }))
   }
 
-  function handleSocial(provider: SocialProvider) {
-    setMessage(`${provider} sign-up isn't available yet. Please create your account with your email.`)
-  }
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const nextErrors = validateRegister(fields, consent)
@@ -83,8 +77,6 @@ export function RegisterForm() {
     <form className="login-form" onSubmit={handleSubmit} noValidate>
       <fieldset className="login-fieldset">
         <legend className="login-sr-only">Create your Nouri account</legend>
-
-        <SocialSignUpButtons onSelect={handleSocial} />
 
         <div className="register-name-row">
           <RegisterField
