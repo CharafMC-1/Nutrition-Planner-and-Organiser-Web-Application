@@ -1,7 +1,6 @@
 import { PlanFrame } from '../../components/Plans/PlanFrame'
 import { MealThumb } from '../../components/App/MealThumb'
 import { MONTH_EVENTS, MONTH_KCAL, MONTH_OFF_TARGET, MONTH_TODAY, WEEK_THEMES } from '../../data/plans'
-import { SparkleIcon } from '../Login/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import { formatNumber } from '../../data/nutrition'
 
@@ -59,7 +58,6 @@ export default function MonthlyPlanPage() {
               </ul>
             </section>
             <section className="ap-card ap-card--ai plan-checkpoint">
-              <span className="plan-why__icon"><SparkleIcon size={16} /></span>
               <div><strong>Checkpoint Dec 28</strong><p>AI will re-tune calories based on your progress.</p></div>
             </section>
           </div>

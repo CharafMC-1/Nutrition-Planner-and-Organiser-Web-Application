@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react'
-import { LeafIcon, SparkleIcon, ArrowRightIcon } from '../../pages/Login/icons'
+import { LeafIcon, ArrowRightIcon } from '../../pages/Login/icons'
 import {
   BarChartIcon,
   BellIcon,
@@ -36,14 +36,14 @@ interface NavItem {
   id?: ShellSection
   label: string
   href: string
-  icon: Icon
+  icon?: Icon
   badge?: string
 }
 
 const MENU: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', href: APP_ROUTES.dashboard, icon: GridIcon },
   { id: 'mealPlans', label: 'Meal Plans', href: APP_ROUTES.mealPlans, icon: CalendarIcon },
-  { id: 'planGenerator', label: 'Plan Generator', href: APP_ROUTES.planGenerator, icon: SparkleIcon },
+  { id: 'planGenerator', label: 'Plan Generator', href: APP_ROUTES.planGenerator },
   { id: 'nutritionTracker', label: 'Nutrition Tracker', href: APP_ROUTES.nutritionTracker, icon: FlameIcon },
   { id: 'foodDiary', label: 'Food Diary', href: APP_ROUTES.foodDiary, icon: BookIcon },
   { id: 'assistant', label: 'AI Assistant', href: APP_ROUTES.assistant, icon: ChatIcon, badge: 'New' },
@@ -90,12 +90,12 @@ function SidebarLink({ item, current }: { item: NavItem; current?: boolean }) {
   const IconComp = item.icon
   return (
     <a
-      className="app-nav__item"
+      className={`app-nav__item${item.icon ? '' : ' app-nav__item--plain'}`}
       href={item.href}
       aria-current={current ? 'page' : undefined}
       data-tooltip={item.label}
     >
-      <IconComp size={19} />
+      {IconComp && <IconComp size={19} />}
       <span className="app-nav__label">{item.label}</span>
       {item.badge && <span className="app-nav__badge">{item.badge}</span>}
     </a>
@@ -137,9 +137,6 @@ export function AppShell({ breadcrumb, title, subtitle, user, active = 'settings
 
         {/* Static promo copied from the blueprint; wire to the reports API when it exists. */}
         <div className="app-promo">
-          <span className="app-promo__icon">
-            <SparkleIcon size={16} />
-          </span>
           <p className="app-promo__title">Weekly AI review</p>
           <p className="app-promo__text">Your week-3 insights are ready to read.</p>
           <a className="app-promo__link" href={APP_ROUTES.reports}>
@@ -213,7 +210,7 @@ function TabLink({ item }: { item: NavItem }) {
   const IconComp = item.icon
   return (
     <a className="app-tabbar__item" href={item.href}>
-      <IconComp size={20} />
+      {IconComp && <IconComp size={20} />}
       <span>{item.label}</span>
     </a>
   )

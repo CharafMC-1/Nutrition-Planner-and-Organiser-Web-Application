@@ -1,4 +1,4 @@
-import { LeafIcon, SparkleIcon } from './icons'
+import { LeafIcon } from './icons'
 
 /**
  * Trust stats shown at the bottom of the brand panel. Copied from the design
@@ -158,9 +158,6 @@ export function LoginBrandPanel() {
         </div>
 
         <div className="login-chip login-chip--plan">
-          <span className="login-chip__icon">
-            <SparkleIcon size={14} />
-          </span>
           <span>
             <strong>Plan regenerated</strong>
             <small>Low-GI · 7 days</small>
