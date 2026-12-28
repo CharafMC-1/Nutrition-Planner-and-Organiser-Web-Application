@@ -6,13 +6,11 @@ import type { AuthErrorKind } from '../../services/authService'
 import { LoginBrandPanel } from './LoginBrandPanel'
 import {
   AlertIcon,
-  AppleIcon,
   ArrowRightIcon,
   CheckCircleIcon,
   CheckIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
   InfoIcon,
   LockIcon,
   MailIcon,
@@ -42,7 +40,6 @@ const REDIRECT_DELAY_MS = 1_200
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
 type Status = 'idle' | 'submitting' | 'success'
-type SocialProvider = 'Google' | 'Apple'
 
 interface FormMessage {
   kind: AuthErrorKind | 'info'
@@ -154,13 +151,6 @@ export default function LoginPage() {
     setErrors((prev) => ({ ...prev, [name]: validate(value) }))
   }
 
-  function handleSocial(provider: SocialProvider) {
-    setMessage({
-      kind: 'info',
-      text: `${provider} sign-in isn't available yet. Please log in with your email.`,
-    })
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isBusy || isLocked) return
@@ -251,21 +241,6 @@ export default function LoginPage() {
           >
             <fieldset className="login-fieldset" disabled={isBusy || isLocked}>
               <legend className="login-sr-only">Log in to Nouri</legend>
-
-              <div className="login-social">
-                <button type="button" className="login-social__btn" onClick={() => handleSocial('Google')}>
-                  <GoogleIcon size={17} />
-                  Google
-                </button>
-                <button type="button" className="login-social__btn" onClick={() => handleSocial('Apple')}>
-                  <AppleIcon size={17} />
-                  Apple
-                </button>
-              </div>
-
-              <div className="login-divider" role="separator">
-                <span>or with email</span>
-              </div>
 
               <div className="login-field">
                 <label htmlFor={emailId} className="login-label">

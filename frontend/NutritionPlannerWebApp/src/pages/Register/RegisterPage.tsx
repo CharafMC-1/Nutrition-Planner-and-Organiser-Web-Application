@@ -4,13 +4,11 @@ import { flushSync } from 'react-dom'
 import { RegistrationError, register } from '../../services/registrationService'
 import {
   AlertIcon,
-  AppleIcon,
   ArrowRightIcon,
   CheckCircleIcon,
   CheckIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
   InfoIcon,
   LockIcon,
   MailIcon,
@@ -47,7 +45,6 @@ const FIELD_ORDER: readonly RegisterFieldName[] = ['firstName', 'lastName', 'ema
 const PASSWORD_HINT = '8+ chars · number · symbol'
 
 type Status = 'idle' | 'submitting' | 'success'
-type SocialProvider = 'Google' | 'Apple'
 
 interface FormMessage {
   tone: 'error' | 'info'
@@ -114,13 +111,6 @@ export default function RegisterPage() {
     const checked = event.target.checked
     setConsent(checked)
     if (errors.consent) setErrors((prev) => ({ ...prev, consent: validateConsent(checked) }))
-  }
-
-  function handleSocial(provider: SocialProvider) {
-    setMessage({
-      tone: 'info',
-      text: `${provider} sign-up isn't available yet. Please create your account with your email.`,
-    })
   }
 
   function focusFirstError(next: RegisterFieldErrors) {
@@ -250,21 +240,6 @@ export default function RegisterPage() {
           <form className="login-form" onSubmit={handleSubmit} noValidate aria-busy={status === 'submitting'}>
             <fieldset className="login-fieldset" disabled={isBusy}>
               <legend className="login-sr-only">Create your Nouri account</legend>
-
-              <div className="login-social">
-                <button type="button" className="login-social__btn" onClick={() => handleSocial('Google')}>
-                  <GoogleIcon size={17} />
-                  Google
-                </button>
-                <button type="button" className="login-social__btn" onClick={() => handleSocial('Apple')}>
-                  <AppleIcon size={17} />
-                  Apple
-                </button>
-              </div>
-
-              <div className="login-divider" role="separator">
-                <span>or</span>
-              </div>
 
               <div className="register-name-row">
                 {nameField('firstName', 'First name', 'given-name', 'Layla')}
