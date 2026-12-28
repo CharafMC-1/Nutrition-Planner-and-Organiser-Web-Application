@@ -458,3 +458,64 @@
     width: 100%;
   }
 }
+
+/* Food photo dialog (NPOWA-37) */
+.fp-dialog {
+  width: min(480px, calc(100vw - 32px));
+}
+.fp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.fp-head h2 {
+  margin: 0;
+}
+.fp-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  border: 2px dashed var(--border, #e6dfd3);
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+.fp-drop.is-dragging {
+  border-color: var(--leaf, #70b77e);
+  background: rgba(112, 183, 126, 0.08);
+}
+.fp-drop p {
+  margin: 0;
+}
+.fp-drop small {
+  color: var(--muted, #6b6b6b);
+}
+.fp-preview {
+  margin: 0 0 14px;
+}
+.fp-preview img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.fp-preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+.fp-preview figcaption strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-dialog .pf-banner {
+  margin-bottom: 14px;
+}

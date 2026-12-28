@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { AppPage } from '../../components/App/AppPage'
 import { DemoNote } from '../../components/App/DemoNote'
 import { CameraIcon, ScanIcon, SearchIcon, UtensilsIcon, XIcon } from '../../components/App/icons'
 import { FoodDetail } from '../../components/Food/FoodDetail'
+import { FoodPhotoDialog } from '../../components/Food/FoodPhotoDialog'
 import { FoodFormDialog } from '../../components/Food/FoodFormDialog'
 import type { FoodFormValues } from '../../components/Food/FoodFormDialog'
 import { SuccessToast } from '../../components/Profile/SuccessToast'
@@ -14,7 +14,6 @@ import { usePersistentState } from '../../hooks/usePersistentState'
 import { AlertIcon, InfoIcon, LeafIcon } from '../Login/icons'
 import { PlusIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
-import { validateAvatarFile } from '../Profile/validation'
 import '../../styles/FoodPages.css'
 
 const TABS = ['All results', 'Recent', 'Favourites', 'My recipes', 'Restaurants'] as const
@@ -46,7 +45,7 @@ export default function FoodSearchPage() {
   const [creating, setCreating] = useState(false)
   const [toast, setToast] = useState<{ message: string; undo: () => void } | null>(null)
   const dismissToast = useCallback(() => setToast(null), [])
-  const photoInput = useRef<HTMLInputElement>(null)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
   const catalogue = useMemo(() => [...FOODS, ...customFoods], [customFoods])
   const recentNames = useMemo(() => new Set(entries.map((e) => e.name)), [entries])
@@ -88,18 +87,6 @@ export default function FoodSearchPage() {
 
   function toggleFavourite(food: Food) {
     setFavourites((prev) => (prev.includes(food.id) ? prev.filter((id) => id !== food.id) : [...prev, food.id]))
-  }
-
-  function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = '' // allow choosing the same file again
-    if (!file) return
-    const problem = validateAvatarFile(file) // same limits as profile photos: JPG/PNG, max 5 MB
-    setNotice(
-      problem
-        ? { tone: 'error', text: problem }
-        : { tone: 'info', text: `Photo “${file.name}” received. Food recognition isn’t connected yet — search for the food by name instead.` },
-    )
   }
 
   function createCustom(values: FoodFormValues) {
@@ -158,10 +145,9 @@ export default function FoodSearchPage() {
             <button type="button" className="pf-btn pf-btn--secondary" onClick={() => setNotice({ tone: 'info', text: 'Barcode scanning isn’t available yet. Search for the food by name instead.' })}>
               <ScanIcon size={15} /> Scan
             </button>
-            <button type="button" className="pf-btn pf-btn--secondary" onClick={() => photoInput.current?.click()}>
+            <button type="button" className="pf-btn pf-btn--secondary" onClick={() => setPhotoOpen(true)}>
               <CameraIcon size={15} /> Photo
             </button>
-            <input ref={photoInput} type="file" accept="image/jpeg,image/png" className="pf-sr-only" tabIndex={-1} aria-hidden="true" onChange={handlePhoto} />
           </div>
 
           {notice && (
@@ -251,6 +237,7 @@ export default function FoodSearchPage() {
         </aside>
       </div>
 
+      <FoodPhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} />
       <FoodFormDialog open={creating} title="Create custom food" submitLabel="Save food" initial={BLANK_FOOD} onCancel={() => setCreating(false)} onSubmit={createCustom} />
       <SuccessToast message={toast?.message ?? null} onDismiss={dismissToast} action={toast ? { label: 'Undo', onClick: toast.undo } : undefined} />
     </AppPage>
