@@ -1,4 +1,4 @@
-import { LeafIcon, SparkleIcon } from '../Login/icons'
+import { LeafIcon } from '../Login/icons'
 
 /*
  * Brand panel for blueprint screen 02. It is a copy of Login's LoginBrandPanel with
@@ -166,9 +166,6 @@ export function RegisterBrandPanel() {
         </div>
 
         <div className="login-chip login-chip--plan">
-          <span className="login-chip__icon">
-            <SparkleIcon size={14} />
-          </span>
           <span>
             <strong>Plan regenerated</strong>
             <small>Low-GI · 7 days</small>
