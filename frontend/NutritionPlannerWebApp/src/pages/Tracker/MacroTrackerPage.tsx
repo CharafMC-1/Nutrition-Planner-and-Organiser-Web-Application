@@ -10,7 +10,6 @@ import { NothingLogged } from '../../components/Tracker/NothingLogged'
 import { TrackerTabs } from '../../components/Tracker/TrackerTabs'
 import { DAILY_TARGET, TODAY_INDEX, WEEK_DAYS, dayTotals, pct, formatNumber } from '../../data/nutrition'
 import { useDiary } from '../../hooks/useDiary'
-import { SparkleIcon } from '../Login/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import '../../styles/TrackerPages.css'
 
@@ -149,9 +148,6 @@ export default function MacroTrackerPage() {
               </section>
 
               <section className="ap-card ap-card--ai trk-tip" aria-label="AI nutrient insight">
-                <span className="dash-ai__icon">
-                  <SparkleIcon size={16} />
-                </span>
                 <div className="trk-tip__text">
                   <strong>Calcium is low on lactose-free days.</strong>
                   <p>Try fortified oat milk or sardines.</p>

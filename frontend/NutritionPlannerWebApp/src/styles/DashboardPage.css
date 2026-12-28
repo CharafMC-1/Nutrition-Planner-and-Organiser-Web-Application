@@ -71,15 +71,6 @@
 }
 
 /* AI recommendations */
-.dash-ai__icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: var(--white);
-  background: linear-gradient(135deg, #ff9f45, #ff7096);
-  border-radius: 9px;
-}
 .dash-ai__list {
   margin: 0 0 14px;
   padding: 0;

@@ -6,7 +6,6 @@ import { MACRO_COLORS, formatNumber } from '../../data/nutrition'
 import { ShieldIcon } from '../../components/App/icons'
 import { GeneratingOverlay } from '../../components/Plans/GeneratingOverlay'
 import { useGeneration } from '../../hooks/useGeneration'
-import { SparkleIcon } from '../Login/icons'
 import { CalendarIcon, RefreshIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import '../../styles/PlanPages.css'
@@ -204,7 +203,7 @@ export default function PlanConfigPage() {
               <div><dt>Avg. prep time</dt><dd className="ap-tnum">{Math.round(cook * 0.8)} min</dd></div>
             </dl>
             <button type="button" className="plan-preview__btn" disabled={splitInvalid || running} onClick={start}>
-              <SparkleIcon size={15} /> Generate plan
+              Generate plan
             </button>
             <p className="plan-preview__quota">Uses {MONTHLY_QUOTA.used} of {MONTHLY_QUOTA.total} monthly AI generations</p>
           </section>
