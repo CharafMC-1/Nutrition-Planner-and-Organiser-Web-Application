@@ -30,9 +30,7 @@ CREATE TYPE preference_type AS ENUM (
 CREATE TABLE UserAccount (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL
+    password_hash VARCHAR(255) NOT NULL
 );
 
 
@@ -40,12 +38,14 @@ CREATE TABLE UserAccount (
 
 CREATE TABLE UserProfile (
     id SERIAL PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
     user_id INT NOT NULL UNIQUE,
     gender gender_type NOT NULL,
-    weight_kg DECIMAL(5,2) CHECK (weight_kg > 0),
-    height_cm DECIMAL(5,2) CHECK (height_cm > 0),
-    birthday DATE,
-    goal_weight_kg DECIMAL(5,2) CHECK (goal_weight_kg > 0),
+    weight_kg DECIMAL(5,2) NOT NULL CHECK (weight_kg > 0),
+    height_cm DECIMAL(5,2) NOT NULL CHECK (height_cm > 0),
+    birthday DATE NOT NULL,
+    goal_weight_kg DECIMAL(5,2) NOT NULL CHECK (goal_weight_kg > 0),
 
     FOREIGN KEY (user_id)
         REFERENCES UserAccount(id) ON DELETE CASCADE
@@ -148,7 +148,7 @@ CREATE TABLE Ingredient_Category (
 
 
 -- INGREDIENT
--- Nutritional values are based on 100 grams
+-- Note that Nutritional values are based on 100 grams
 
 
 CREATE TABLE Ingredient (
@@ -172,7 +172,8 @@ CREATE TABLE Ingredient (
         CHECK (fiber_per_100g >= 0),
 
     FOREIGN KEY (category_id)
-        REFERENCES Ingredient_Category(category_id)
+        REFERENCES Ingredient_Category(category_id),
+    UNIQUE (ingredient_name, category_id)
 );
 
 
@@ -338,6 +339,7 @@ CREATE TABLE Progress (
 
     current_weight_kg DECIMAL(5,2) NOT NULL
         CHECK (current_weight_kg > 0),
+    is_accomplished BOOLEAN NOT NULL DEFAULT FALSE,    
 
     date DATE NOT NULL DEFAULT CURRENT_DATE,
 
@@ -387,7 +389,6 @@ CREATE TABLE AIResponse (
 
 -- CUSTOMIZATION
 
-
 CREATE TABLE Customization (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL,
@@ -396,11 +397,18 @@ CREATE TABLE Customization (
     food_name VARCHAR(100) NOT NULL,
     preference preference_type NOT NULL,
     additional_notes TEXT,
+    UNIQUE NULLS NOT DISTINCT (
+    user_id, food_name, meal_category_id
+    ),
 
     FOREIGN KEY (user_id)
         REFERENCES UserAccount(id) ON DELETE CASCADE,
 
     FOREIGN KEY (meal_category_id)
         REFERENCES MealCategory(id)
-
 );
+
+
+CREATE UNIQUE INDEX one_active_plan_per_user
+ON DietPlan (user_id)
+WHERE status = 'active';
