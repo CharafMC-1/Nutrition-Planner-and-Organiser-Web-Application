@@ -1,4 +1,3 @@
-import { SparkleIcon } from '../../pages/Login/icons'
 import { ChatIcon } from '../../pages/Profile/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 import { DropletIcon, HeartIcon, UtensilsIcon } from '../App/icons'
@@ -7,7 +6,7 @@ import { DropletIcon, HeartIcon, UtensilsIcon } from '../App/icons'
 const TIPS = [
   { icon: <UtensilsIcon size={16} />, tone: 'green', title: 'Add 28 g protein at dinner', reason: 'Swap rice for lentils to hit your protein goal.' },
   { icon: <DropletIcon size={16} />, tone: 'blue', title: 'You’re 700 ml behind on water', reason: 'Drink a glass before your 4:30 PM snack.' },
-  { icon: <HeartIcon size={16} />, tone: 'mango', title: 'Great low-GI day 🎉', reason: 'Avg. glycemic load 9 per meal — keep it up.' },
+  { icon: <HeartIcon size={16} />, tone: 'mango', title: 'Great low-GI day', reason: 'Avg. glycemic load 9 per meal — keep it up.' },
 ]
 
 export function AiRecommendations() {
@@ -15,9 +14,6 @@ export function AiRecommendations() {
     <section className="ap-card ap-card--ai dash-ai" aria-labelledby="dash-ai-title">
       <div className="ap-card__head">
         <div className="ap-row">
-          <span className="dash-ai__icon">
-            <SparkleIcon size={16} />
-          </span>
           <h2 id="dash-ai-title" className="ap-card__title">
             AI recommendations
           </h2>

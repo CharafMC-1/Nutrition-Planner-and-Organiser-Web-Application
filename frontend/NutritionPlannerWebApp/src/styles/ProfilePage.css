@@ -200,16 +200,6 @@ body:has(.profile-page) {
   border-radius: 16px;
 }
 
-.app-promo__icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 12px;
-  color: var(--guava);
-  background: var(--white);
-  border-radius: 9px;
-}
 
 .app-promo__title {
   margin: 0;
@@ -984,6 +974,18 @@ a.app-user:hover {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+
+  /* Plan Generator has no icon: keep its label readable in the icon rail */
+  .app-nav__item--plain .app-nav__label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    font-size: 10px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
 
   .app-nav__badge {

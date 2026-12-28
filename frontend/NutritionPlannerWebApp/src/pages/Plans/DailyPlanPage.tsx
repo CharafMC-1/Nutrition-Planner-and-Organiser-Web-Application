@@ -7,7 +7,7 @@ import { MEAL_LABELS, MEAL_PLATE_TONES, formatNumber } from '../../data/nutritio
 import type { MealType } from '../../data/nutrition'
 import { DAY_PLAN, DAY_TARGETS, DAY_TOTALS, RATIONALE } from '../../data/plans'
 import { usePersistentState } from '../../hooks/usePersistentState'
-import { CheckCircleIcon, SparkleIcon } from '../Login/icons'
+import { CheckCircleIcon } from '../Login/icons'
 
 const MAX_INGREDIENTS = 3
 
@@ -73,7 +73,6 @@ export default function DailyPlanPage() {
           </ul>
 
           <aside className="ap-card ap-card--tint plan-why">
-            <span className="plan-why__icon"><SparkleIcon size={16} /></span>
             <p><strong>Why this day works for you.</strong> {RATIONALE}</p>
             <a className="pf-btn pf-btn--secondary pf-btn--sm" href="/assistant">Ask AI</a>
           </aside>

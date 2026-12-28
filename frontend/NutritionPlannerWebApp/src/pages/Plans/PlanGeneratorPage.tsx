@@ -7,13 +7,12 @@ import { RECENT_PLANS } from '../../data/plans'
 import { useGeneration } from '../../hooks/useGeneration'
 import { CalendarIcon, LayersIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
-import { SparkleIcon } from '../Login/icons'
 import '../../styles/PlanPages.css'
 
 const PLAN_TYPES = [
   { id: 'daily', title: 'Daily plan', text: 'One day of meals — great for trying new recipes.', time: '~8 sec', icon: <CalendarIcon size={20} />, cta: 'Generate daily plan' },
   { id: 'weekly', title: 'Weekly plan', text: '7 days with grocery list & meal-prep tips.', time: '~20 sec', icon: <LayersIcon size={20} />, popular: true, cta: 'Generate weekly plan' },
-  { id: 'monthly', title: 'Monthly plan', text: '4 weeks with rotating menus and progress checkpoints.', time: '~45 sec', icon: <SparkleIcon size={20} />, cta: 'Generate monthly plan' },
+  { id: 'monthly', title: 'Monthly plan', text: '4 weeks with rotating menus and progress checkpoints.', time: '~45 sec', cta: 'Generate monthly plan' },
 ] as const
 type PlanType = (typeof PLAN_TYPES)[number]['id']
 
@@ -56,7 +55,7 @@ export default function PlanGeneratorPage() {
             {PLAN_TYPES.map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={type === t.id} className="plan-type" onClick={() => setType(t.id)}>
                 {'popular' in t && <span className="plan-type__flag">Most popular</span>}
-                <span className="plan-type__icon">{t.icon}</span>
+                {'icon' in t && <span className="plan-type__icon">{t.icon}</span>}
                 <strong>{t.title}</strong>
                 <span className="plan-type__text">{t.text}</span>
                 <span className="plan-type__foot">
@@ -100,7 +99,7 @@ export default function PlanGeneratorPage() {
               <SlidersIcon size={15} /> Customize settings
             </a>
             <button type="button" className="pf-btn pf-btn--primary pf-btn--lg" onClick={start} disabled={running}>
-              <SparkleIcon size={16} /> {chosen.cta}
+              {chosen.cta}
             </button>
           </div>
         </div>

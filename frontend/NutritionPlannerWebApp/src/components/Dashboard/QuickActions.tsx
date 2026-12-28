@@ -1,4 +1,3 @@
-import { SparkleIcon } from '../../pages/Login/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 import { PlusIcon } from '../../pages/Profile/icons'
 import { ScanIcon } from '../App/icons'
@@ -24,7 +23,7 @@ export function QuickActions() {
         </li>
         <li>
           <a href={APP_ROUTES.planGenerator}>
-            <SparkleIcon size={15} /> New plan
+            New plan
           </a>
         </li>
         <li>
