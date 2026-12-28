@@ -8,7 +8,7 @@ import { FoodFormDialog } from '../../components/Food/FoodFormDialog'
 import type { FoodFormValues } from '../../components/Food/FoodFormDialog'
 import { SuccessToast } from '../../components/Profile/SuccessToast'
 import { FOODS, MEAL_LABELS, MEAL_TYPES } from '../../data/nutrition'
-import type { Food, MealType } from '../../data/nutrition'
+import type { DiaryEntry, Food, MealType } from '../../data/nutrition'
 import { useDiary } from '../../hooks/useDiary'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { AlertIcon, InfoIcon, LeafIcon } from '../Login/icons'
@@ -83,6 +83,11 @@ export default function FoodSearchPage() {
       },
     ])
     setToast({ message: `Added to ${MEAL_LABELS[meal]}`, undo: () => removeEntries(ids) })
+  }
+
+  function addPhotoItems(items: Omit<DiaryEntry, 'id'>[], mealType: MealType) {
+    const ids = addEntries(items)
+    setToast({ message: `Added ${items.length} item${items.length === 1 ? '' : 's'} to ${MEAL_LABELS[mealType]} (sample photo analysis)`, undo: () => removeEntries(ids) })
   }
 
   function toggleFavourite(food: Food) {
@@ -237,7 +242,7 @@ export default function FoodSearchPage() {
         </aside>
       </div>
 
-      <FoodPhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} />
+      <FoodPhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} onConfirm={addPhotoItems} />
       <FoodFormDialog open={creating} title="Create custom food" submitLabel="Save food" initial={BLANK_FOOD} onCancel={() => setCreating(false)} onSubmit={createCustom} />
       <SuccessToast message={toast?.message ?? null} onDismiss={dismissToast} action={toast ? { label: 'Undo', onClick: toast.undo } : undefined} />
     </AppPage>

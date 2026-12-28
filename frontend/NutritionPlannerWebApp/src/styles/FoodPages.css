@@ -519,3 +519,88 @@
 .fp-dialog .pf-banner {
   margin-bottom: 14px;
 }
+
+/* Food photo analysis review (NPOWA-45 / NPOWA-46) */
+.fa-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  font-size: 0.875rem;
+}
+.fa-photo img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.fa-photo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fa-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.fa-items {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.fa-items li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+}
+.fa-items li.is-off {
+  opacity: 0.55;
+}
+.fa-item__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+.fa-item__main input {
+  margin-top: 4px;
+  accent-color: var(--guava-500, #ff7096);
+}
+.fa-item__main strong,
+.fa-item__main small {
+  display: block;
+}
+.fa-item__main small {
+  color: var(--muted, #6b6b6b);
+}
+.fa-item__kcal {
+  min-width: 64px;
+  text-align: right;
+}
+.fa-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 16px 0 0;
+}
+.fa-dialog-wide {
+  width: min(560px, calc(100vw - 32px));
+}
+@media (max-width: 480px) {
+  .fa-items li {
+    grid-template-columns: 1fr auto;
+  }
+  .fa-item__kcal {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

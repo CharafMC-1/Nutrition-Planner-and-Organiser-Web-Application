@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
 import { CameraIcon, XIcon } from '../App/icons'
 import { AlertIcon, InfoIcon } from '../../pages/Login/icons'
+import type { MealType } from '../../data/nutrition'
+import { FoodAnalysisReview } from './FoodAnalysisReview'
+import type { ReviewedEntry } from './FoodAnalysisReview'
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png']
 const MAX_BYTES = 5 * 1024 * 1024
@@ -19,18 +22,22 @@ function formatSize(bytes: number) {
 interface FoodPhotoDialogProps {
   open: boolean
   onClose: () => void
+  /** Called when the user confirms the reviewed (sample) items. */
+  onConfirm: (entries: ReviewedEntry[], meal: MealType) => void
 }
 
 /**
- * Food photo picker: choose or drop a JPG/PNG (max 5 MB), check it and preview it.
- * Frontend only: the photo is never uploaded and no food recognition is connected.
+ * Food photo picker: choose or drop a JPG/PNG (max 5 MB), check it and preview it, then review the
+ * sample analysis before adding it to the diary. Frontend only: the photo is never uploaded and no
+ * food recognition is connected.
  */
-export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
+export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -50,6 +57,7 @@ export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
     setPhoto(null)
     setError(null)
     setDragging(false)
+    setReviewing(false)
     onClose()
   }
 
@@ -78,7 +86,7 @@ export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
   return (
     <dialog
       ref={dialogRef}
-      className="pf-dialog fp-dialog"
+      className={`pf-dialog fp-dialog${reviewing ? " fa-dialog-wide" : ""}`}
       aria-labelledby="fp-title"
       onCancel={(event) => {
         event.preventDefault()
@@ -86,7 +94,7 @@ export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
       }}
     >
       <div className="fp-head">
-        <h2 id="fp-title">Add a food photo</h2>
+        <h2 id="fp-title">{reviewing ? 'Review food photo' : 'Add a food photo'}</h2>
         <button type="button" className="ap-icon-btn" aria-label="Close" onClick={close}>
           <XIcon size={16} />
         </button>
@@ -94,6 +102,18 @@ export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
 
       <input ref={inputRef} type="file" accept="image/jpeg,image/png" className="pf-sr-only" tabIndex={-1} aria-hidden="true" onChange={handleChange} />
 
+      {reviewing && photo ? (
+        <FoodAnalysisReview
+          photoUrl={photo.url}
+          photoName={photo.file.name}
+          onBack={close}
+          onConfirm={(entries, meal) => {
+            onConfirm(entries, meal)
+            close()
+          }}
+        />
+      ) : (
+        <>
       {photo ? (
         <figure className="fp-preview">
           <img src={photo.url} alt="Preview of the food photo you chose" />
@@ -141,10 +161,17 @@ export function FoodPhotoDialog({ open, onClose }: FoodPhotoDialogProps) {
             Choose another
           </button>
         )}
-        <button type="button" className="pf-btn pf-btn--primary" onClick={close}>
+        {photo && (
+          <button type="button" className="pf-btn pf-btn--primary" onClick={() => setReviewing(true)}>
+            See sample analysis
+          </button>
+        )}
+        <button type="button" className="pf-btn pf-btn--secondary" onClick={close}>
           Close
         </button>
       </div>
+        </>
+      )}
     </dialog>
   )
 }
