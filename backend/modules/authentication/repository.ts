@@ -1,4 +1,4 @@
-import { db } from "../../../config/database.ts";
+import { db } from "../../config/config.ts";
 
 
 // Create User

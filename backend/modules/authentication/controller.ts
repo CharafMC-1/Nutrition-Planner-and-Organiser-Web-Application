@@ -1,9 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-
-import { LoginRequest } from "../../../dto/loginRequest.ts";
-import { RegisterRequest } from "../../../dto/registerRequest.ts";
-
-import { registerUser, loginUser, getCurrentUser } from "./auth.service.ts";
+import { LoginRequest } from "../../dto/loginRequest.ts";
+import { RegisterRequest } from "../../dto/registerRequest.ts";
+import { registerUser, loginUser, getCurrentUser } from "./service.ts";
 
 
 const cookieOptions = {
