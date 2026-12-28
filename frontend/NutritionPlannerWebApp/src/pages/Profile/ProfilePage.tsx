@@ -33,7 +33,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Personal profile · Settings · Nouri'
+    document.title = 'Personal profile · Settings · Afiya'
     return () => {
       document.title = previous
     }

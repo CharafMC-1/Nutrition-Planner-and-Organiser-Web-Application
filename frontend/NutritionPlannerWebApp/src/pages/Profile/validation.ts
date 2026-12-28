@@ -58,7 +58,7 @@ export function validateDateOfBirth(value: string, today = new Date()): string |
   }
   if (date > today) return 'Date of birth can’t be in the future'
   const cutoff = new Date(today.getFullYear() - MIN_AGE, today.getMonth(), today.getDate())
-  if (date > cutoff) return `You must be at least ${MIN_AGE} years old to use Nouri`
+  if (date > cutoff) return `You must be at least ${MIN_AGE} years old to use Afiya`
   return undefined
 }
 

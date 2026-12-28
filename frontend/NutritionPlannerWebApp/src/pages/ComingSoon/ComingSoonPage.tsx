@@ -20,7 +20,7 @@ export default function ComingSoonPage({ title, section }: ComingSoonPageProps) 
         <ClockIcon size={22} />
       </span>
       <h3>{title} isn&rsquo;t available yet</h3>
-      <p>This part of Nouri is still being built. The rest of the app works as usual.</p>
+      <p>This part of Afiya is still being built. The rest of the app works as usual.</p>
       <a className="pf-btn pf-btn--primary" href={section ? APP_ROUTES.dashboard : APP_ROUTES.login}>
         {section ? 'Back to dashboard' : 'Back to log in'}
       </a>
@@ -40,7 +40,7 @@ export default function ComingSoonPage({ title, section }: ComingSoonPageProps) 
 function PublicComingSoon({ title, children }: { title: string; children: React.ReactNode }) {
   useEffect(() => {
     const previous = document.title
-    document.title = `${title} · Nouri`
+    document.title = `${title} · Afiya`
     return () => {
       document.title = previous
     }

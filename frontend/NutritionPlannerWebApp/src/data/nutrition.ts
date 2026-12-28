@@ -97,10 +97,10 @@ export const FOODS: Food[] = [
   { id: 'f6', name: 'Skyr, lactose-free', brand: "Siggi's", serving: '150 g', kcal: 110, protein: 17, carbs: 7, fat: 0, calcium: 150, sugar: 5, sodium: 50, fitsProfile: true },
   { id: 'f7', name: 'Soy yogurt, plain', brand: 'Alpro', serving: '150 g', kcal: 75, protein: 5, carbs: 3, fat: 4, calcium: 180, sugar: 2, sodium: 30, fitsProfile: true },
   { id: 'f8', name: 'Rolled oats', brand: 'Generic', serving: '50 g', kcal: 190, protein: 7, carbs: 33, fat: 3, calcium: 25, sugar: 1, sodium: 5 },
-  { id: 'f9', name: 'Grilled salmon quinoa bowl', brand: 'Nouri plan', serving: '1 bowl', kcal: 560, protein: 38, carbs: 52, fat: 20, calcium: 90, sugar: 5, sodium: 420, fitsProfile: true },
+  { id: 'f9', name: 'Grilled salmon quinoa bowl', brand: 'Afiya plan', serving: '1 bowl', kcal: 560, protein: 38, carbs: 52, fat: 20, calcium: 90, sugar: 5, sodium: 420, fitsProfile: true },
   { id: 'f10', name: 'Green apple', brand: 'Generic', serving: '1 medium', kcal: 95, protein: 0, carbs: 25, fat: 0, calcium: 11, sugar: 19, sodium: 2 },
   { id: 'f11', name: 'Almond butter', brand: 'Generic', serving: '1 tbsp', kcal: 98, protein: 3, carbs: 3, fat: 9, calcium: 55, sugar: 1, sodium: 2 },
-  { id: 'f12', name: 'Red lentil soup', brand: 'Nouri plan', serving: '1 bowl', kcal: 310, protein: 18, carbs: 44, fat: 6, calcium: 60, sugar: 6, sodium: 480, fitsProfile: true },
+  { id: 'f12', name: 'Red lentil soup', brand: 'Afiya plan', serving: '1 bowl', kcal: 310, protein: 18, carbs: 44, fat: 6, calcium: 60, sugar: 6, sodium: 480, fitsProfile: true },
 ]
 
 /** Newest first, like the log on the water page. */

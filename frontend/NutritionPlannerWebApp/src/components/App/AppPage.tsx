@@ -22,7 +22,7 @@ interface AppPageProps {
 export function AppPage({ active, title, subtitle, breadcrumb, actions, children }: AppPageProps) {
   useEffect(() => {
     const previous = document.title
-    document.title = `${title} · Nouri`
+    document.title = `${title} · Afiya`
     return () => {
       document.title = previous
     }

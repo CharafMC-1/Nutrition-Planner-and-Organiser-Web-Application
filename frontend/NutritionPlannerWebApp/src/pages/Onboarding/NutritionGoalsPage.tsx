@@ -109,7 +109,7 @@ export default function NutritionGoalsPage() {
           </>
         )}
       </section>
-      <p className="onb-aside__why"><strong>Why we ask.</strong> Your goal sets the calorie and macro targets for every plan Nouri builds. You can change it any time in Settings.</p>
+      <p className="onb-aside__why"><strong>Why we ask.</strong> Your goal sets the calorie and macro targets for every plan Afiya builds. You can change it any time in Settings.</p>
     </>
   )
 

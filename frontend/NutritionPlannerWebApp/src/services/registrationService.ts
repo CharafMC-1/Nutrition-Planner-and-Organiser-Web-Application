@@ -134,7 +134,7 @@ export async function register(request: RegisterRequest): Promise<RegisterRespon
   } catch {
     throw new RegistrationError(
       'network',
-      "We couldn't reach Nouri. Check your connection and try again.",
+      "We couldn't reach Afiya. Check your connection and try again.",
     )
   } finally {
     window.clearTimeout(timeout)

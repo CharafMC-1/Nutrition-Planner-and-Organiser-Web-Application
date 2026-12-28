@@ -929,3 +929,8 @@ body:has(.login-page) {
     animation-iteration-count: infinite !important;
   }
 }
+
+.login-brand__logo .brand-logo {
+  width: clamp(150px, 16vw, 200px);
+  border-radius: 16px;
+}

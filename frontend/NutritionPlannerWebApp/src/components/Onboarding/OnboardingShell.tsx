@@ -1,6 +1,7 @@
+import { BrandLogo } from '../App/BrandLogo'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { CheckIcon, LeafIcon } from '../../pages/Login/icons'
+import { CheckIcon } from '../../pages/Login/icons'
 import { XIcon } from '../App/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 import '../../styles/AppPages.css'
@@ -27,7 +28,7 @@ interface OnboardingShellProps {
 export function OnboardingShell({ step, eyebrow, title, hint, aside, footer, children }: OnboardingShellProps) {
   useEffect(() => {
     const previous = document.title
-    document.title = `${title} · Nouri`
+    document.title = `${title} · Afiya`
     return () => {
       document.title = previous
     }
@@ -37,9 +38,8 @@ export function OnboardingShell({ step, eyebrow, title, hint, aside, footer, chi
   return (
     <div className="profile-page app-page onb">
       <header className="onb-top">
-        <a className="app-logo" href={APP_ROUTES.dashboard} aria-label="Nouri — go to dashboard">
-          <span className="app-logo__tile"><LeafIcon size={18} /></span>
-          <span className="app-logo__word" aria-hidden="true">nouri<span>.</span></span>
+        <a className="app-logo" href={APP_ROUTES.dashboard} aria-label="Afiya — go to dashboard">
+          <BrandLogo />
         </a>
         <div className="onb-progress">
           <span>Step {step} of {ONBOARDING_STEPS.length}</span>

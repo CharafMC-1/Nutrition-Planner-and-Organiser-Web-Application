@@ -66,7 +66,7 @@ export default function HistoryPage() {
       const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }))
       const link = document.createElement('a')
       link.href = url
-      link.download = 'nouri-history.csv'
+      link.download = 'afiya-history.csv'
       link.click()
       URL.revokeObjectURL(url)
       setToast(`Exported ${rows.length} day${rows.length === 1 ? '' : 's'} to CSV`)

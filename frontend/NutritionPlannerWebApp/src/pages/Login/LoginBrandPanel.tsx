@@ -1,4 +1,5 @@
-import { LeafIcon, SparkleIcon } from './icons'
+import { BrandLogo } from '../../components/App/BrandLogo'
+import { SparkleIcon } from './icons'
 
 /**
  * Trust stats shown at the bottom of the brand panel. Copied from the design
@@ -129,16 +130,13 @@ function Confetti() {
 
 export function LoginBrandPanel() {
   return (
-    <aside className="login-brand" aria-label="About Nouri">
+    <aside className="login-brand" aria-label="About Afiya">
       <span className="login-brand__blob login-brand__blob--top" aria-hidden="true" />
       <span className="login-brand__blob login-brand__blob--bottom" aria-hidden="true" />
       <Confetti />
 
       <div className="login-brand__logo">
-        <span className="login-brand__logo-tile">
-          <LeafIcon size={18} />
-        </span>
-        <span className="login-brand__logo-word">nouri</span>
+        <BrandLogo />
       </div>
 
       <div className="login-brand__copy">

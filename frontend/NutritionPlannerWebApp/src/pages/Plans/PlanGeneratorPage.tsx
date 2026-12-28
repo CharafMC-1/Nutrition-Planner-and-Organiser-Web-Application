@@ -46,7 +46,7 @@ export default function PlanGeneratorPage() {
     <AppPage
       active="planGenerator"
       title="AI Meal Plan Generator"
-      subtitle="Choose a plan length and let Nouri’s AI design your menu."
+      subtitle="Choose a plan length and let Afiya’s AI design your menu."
       breadcrumb={[{ label: 'Meal Plans', href: APP_ROUTES.mealPlans }, { label: 'Generator' }]}
     >
       <DemoNote>Plans are sample data from the design. No request is sent; generation is simulated.</DemoNote>

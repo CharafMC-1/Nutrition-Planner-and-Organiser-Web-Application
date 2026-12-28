@@ -115,7 +115,7 @@ export async function login(request: LoginRequest): Promise<LoginResponse> {
   } catch {
     throw new AuthError(
       'network',
-      "We couldn't reach Nouri. Check your connection and try again.",
+      "We couldn't reach Afiya. Check your connection and try again.",
     )
   } finally {
     window.clearTimeout(timeout)

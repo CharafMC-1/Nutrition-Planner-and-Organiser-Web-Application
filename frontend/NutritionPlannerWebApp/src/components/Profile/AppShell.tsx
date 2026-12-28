@@ -1,5 +1,6 @@
+import { BrandLogo } from '../App/BrandLogo'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
-import { LeafIcon, SparkleIcon, ArrowRightIcon } from '../../pages/Login/icons'
+import { SparkleIcon, ArrowRightIcon } from '../../pages/Login/icons'
 import {
   BarChartIcon,
   BellIcon,
@@ -106,13 +107,8 @@ export function AppShell({ breadcrumb, title, subtitle, user, active = 'settings
   return (
     <div className="app-shell">
       <aside className="app-sidebar" aria-label="Main">
-        <a className="app-logo" href={APP_ROUTES.dashboard} aria-label="Nouri — go to dashboard">
-          <span className="app-logo__tile">
-            <LeafIcon size={18} />
-          </span>
-          <span className="app-logo__word" aria-hidden="true">
-            nouri<span>.</span>
-          </span>
+        <a className="app-logo" href={APP_ROUTES.dashboard} aria-label="Afiya — go to dashboard">
+          <BrandLogo />
         </a>
 
         <nav className="app-nav" aria-label="Main menu">

@@ -103,7 +103,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Log in · Nouri'
+    document.title = 'Log in · Afiya'
     return () => {
       document.title = previous
     }
@@ -250,7 +250,7 @@ export default function LoginPage() {
             data-locked={isLocked || undefined}
           >
             <fieldset className="login-fieldset" disabled={isBusy || isLocked}>
-              <legend className="login-sr-only">Log in to Nouri</legend>
+              <legend className="login-sr-only">Log in to Afiya</legend>
 
               <div className="login-social">
                 <button type="button" className="login-social__btn" onClick={() => handleSocial('Google')}>
@@ -400,7 +400,7 @@ export default function LoginPage() {
           </form>
 
           <p className="login-switch">
-            New to Nouri?{' '}
+            New to Afiya?{' '}
             <a className="login-link login-link--strong" href={LOGIN_ROUTES.register}>
               Create a free account
             </a>
@@ -408,7 +408,7 @@ export default function LoginPage() {
         </div>
 
         <footer className="login-footer">
-          © {COPYRIGHT_YEAR} Nouri Health ·{' '}
+          © {COPYRIGHT_YEAR} Afiya ·{' '}
           <a href={LOGIN_ROUTES.privacy}>Privacy</a> · <a href={LOGIN_ROUTES.terms}>Terms</a>
         </footer>
       </main>

@@ -1,4 +1,5 @@
-import { LeafIcon, SparkleIcon } from '../Login/icons'
+import { BrandLogo } from '../../components/App/BrandLogo'
+import { SparkleIcon } from '../Login/icons'
 
 /*
  * Brand panel for blueprint screen 02. It is a copy of Login's LoginBrandPanel with
@@ -137,22 +138,19 @@ function Confetti() {
 
 export function RegisterBrandPanel() {
   return (
-    <aside className="login-brand" aria-label="About Nouri">
+    <aside className="login-brand" aria-label="About Afiya">
       <span className="login-brand__blob login-brand__blob--top" aria-hidden="true" />
       <span className="login-brand__blob login-brand__blob--bottom" aria-hidden="true" />
       <Confetti />
 
       <div className="login-brand__logo">
-        <span className="login-brand__logo-tile">
-          <LeafIcon size={18} />
-        </span>
-        <span className="login-brand__logo-word">nouri</span>
+        <BrandLogo />
       </div>
 
       <div className="login-brand__copy">
         <h2 className="login-brand__headline">Your nutrition, finally personal.</h2>
         <p className="login-brand__sub">
-          Tell us about your body, goals and health — Nouri's AI builds a plan that actually fits
+          Tell us about your body, goals and health — Afiya's AI builds a plan that actually fits
           your life.
         </p>
       </div>

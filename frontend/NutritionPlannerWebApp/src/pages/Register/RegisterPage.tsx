@@ -25,7 +25,7 @@ import {
   validateRegister,
 } from './validation'
 import type { RegisterFieldErrors, RegisterFieldName, RegisterFields } from './validation'
-// Shared Nouri auth look (tokens, split layout, inputs, buttons, alerts, toast) comes
+// Shared Afiya auth look (tokens, split layout, inputs, buttons, alerts, toast) comes
 // from the Login stylesheet, unchanged; RegisterPage.css only adds screen-02 pieces.
 import '../Login/LoginPage.css'
 import './RegisterPage.css'
@@ -86,7 +86,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Create your account · Nouri'
+    document.title = 'Create your account · Afiya'
     return () => {
       document.title = previous
     }
@@ -157,7 +157,7 @@ export default function RegisterPage() {
 
       setStatus('success')
       const name = result.user?.firstName ?? fields.firstName.trim()
-      setToast(`Welcome to Nouri, ${name}! We've sent a verification link to ${email}.`)
+      setToast(`Welcome to Afiya, ${name}! We've sent a verification link to ${email}.`)
       window.setTimeout(() => window.location.assign(REGISTER_ROUTES.onboarding), REDIRECT_DELAY_MS)
     } catch (error) {
       const regError =
@@ -249,7 +249,7 @@ export default function RegisterPage() {
 
           <form className="login-form" onSubmit={handleSubmit} noValidate aria-busy={status === 'submitting'}>
             <fieldset className="login-fieldset" disabled={isBusy}>
-              <legend className="login-sr-only">Create your Nouri account</legend>
+              <legend className="login-sr-only">Create your Afiya account</legend>
 
               <div className="login-social">
                 <button type="button" className="login-social__btn" onClick={() => handleSocial('Google')}>
@@ -388,7 +388,7 @@ export default function RegisterPage() {
                     <a className="login-link" href={REGISTER_ROUTES.privacy} target="_blank" rel="noopener noreferrer">
                       Privacy Policy
                     </a>
-                    , and consent to Nouri processing my health data to personalize plans.
+                    , and consent to Afiya processing my health data to personalize plans.
                   </span>
                 </label>
                 {renderError('consent')}
@@ -433,7 +433,7 @@ export default function RegisterPage() {
         </div>
 
         <footer className="login-footer">
-          © {COPYRIGHT_YEAR} Nouri Health · <a href={REGISTER_ROUTES.privacy}>Privacy</a> ·{' '}
+          © {COPYRIGHT_YEAR} Afiya · <a href={REGISTER_ROUTES.privacy}>Privacy</a> ·{' '}
           <a href={REGISTER_ROUTES.terms}>Terms</a>
         </footer>
       </main>

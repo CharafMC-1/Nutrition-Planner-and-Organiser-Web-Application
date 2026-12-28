@@ -1223,3 +1223,22 @@ a.app-user:hover {
     transition-duration: 1ms !important;
   }
 }
+
+/* Official logo (عافية · Afiya): width only, so the original aspect ratio is kept */
+.brand-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.app-logo .brand-logo {
+  width: 168px;
+}
+
+@media (max-width: 1365px) {
+  .app-logo .brand-logo {
+    width: 64px;
+    border-radius: 8px;
+  }
+}
