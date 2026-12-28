@@ -1,0 +1,36 @@
+import "dotenv/config";
+import express from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+import authRoutes from "./modules/authentication/routes.ts";
+
+
+const app = express();
+
+const PORT = process.env.PORT || 3000;
+
+
+if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing");
+}
+
+
+// Middlewares
+app.use(express.json());
+app.use(cookieParser());
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
+
+
+// Routes
+app.use("/auth", authRoutes);
+
+
+// Start Server
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
