@@ -1,4 +1,4 @@
-import { LeafIcon, SparkleIcon } from '../../pages/Login/icons'
+import { LeafIcon } from '../../pages/Login/icons'
 import { Confetti, GoalRing, Plate } from './BrandArt'
 
 /**
@@ -44,9 +44,6 @@ export function LoginBrandPanel() {
         </div>
 
         <div className="login-chip login-chip--plan">
-          <span className="login-chip__icon">
-            <SparkleIcon size={14} />
-          </span>
           <span>
             <strong>Plan regenerated</strong>
             <small>Low-GI · 7 days</small>

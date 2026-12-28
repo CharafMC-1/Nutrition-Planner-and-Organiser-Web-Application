@@ -249,15 +249,6 @@ body:has(.login-page) {
   animation-delay: -3s;
 }
 
-.login-chip__icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--white);
-  background: var(--sunrise);
-  border-radius: 8px;
-}
 
 .login-goal-ring {
   width: 38px;
