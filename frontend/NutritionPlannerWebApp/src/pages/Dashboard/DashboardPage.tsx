@@ -34,7 +34,7 @@ export default function DashboardPage() {
   return (
     <AppPage
       active="dashboard"
-      title="Good morning, Layla 🌿"
+      title="Good morning, Layla"
       subtitle={
         remaining >= 0
           ? `You're ${formatNumber(remaining)} kcal from today's goal — dinner is planned and ready.`
