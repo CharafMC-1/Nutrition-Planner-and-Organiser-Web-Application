@@ -5,6 +5,7 @@ import cors from "cors";
 
 import authRoutes from "./modules/authentication/routes.ts";
 import UserProfileRoutes from "./modules/UserProfile/routes.ts";
+import UserAllergiesRoutes from "./modules/Allergies/routes.ts";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use(
 // Routes
 app.use("/auth", authRoutes);
 app.use("/profile", UserProfileRoutes);
+app.use("/allergies", UserAllergiesRoutes);
 
 // Start Server
 app.listen(PORT, () => {
