@@ -1,0 +1,302 @@
+/* Water Intake Tracking. Colours come from the shared Afiya tokens plus the hydration blues in AppPages.css. */
+.wat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.wat-main {
+  display: flex;
+  gap: 28px;
+}
+
+.wat-side {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bottle */
+.wat-bottle {
+  flex: none;
+  width: 150px;
+}
+
+.wat-bottle__cap {
+  display: block;
+  width: 52px;
+  height: 16px;
+  margin: 0 auto;
+  background: #b9cfe2;
+  border-radius: 6px 6px 0 0;
+}
+
+.wat-bottle__body {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+  background: #eef4fa;
+  border: 2px solid #c9dcee;
+  border-radius: 44px 44px 30px 30px;
+}
+
+.wat-bottle__water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, #5b9bd0, var(--blue));
+  transition: height 700ms var(--ease-out);
+}
+
+.wat-bottle__water::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -10%;
+  width: 120%;
+  height: 16px;
+  background: #5b9bd0;
+  border-radius: 50%;
+  animation: wat-wave 3s ease-in-out infinite alternate;
+}
+
+@keyframes wat-wave {
+  to {
+    transform: translateX(8%);
+  }
+}
+
+.wat-bottle__mark {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: rgba(58, 43, 51, 0.5);
+}
+
+.wat-bottle__mark::before {
+  content: '';
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+}
+
+.wat-bottle__mark.is-wet {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.wat-bottle__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  color: var(--white);
+  text-align: center;
+}
+
+.wat-bottle__label strong {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 6px rgba(20, 50, 80, 0.35);
+}
+
+.wat-bottle__label span {
+  font-size: 12px;
+}
+
+/* Quick add */
+.wat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+
+.wat-tile svg {
+  margin-bottom: 4px;
+  color: var(--blue);
+}
+
+.wat-tile span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.wat-tile:hover {
+  background: #f4f8fc;
+}
+
+.wat-tile[aria-pressed='true'] {
+  background: #eef4fa;
+  border-color: var(--blue);
+}
+
+.wat-custom {
+  margin-top: 12px;
+}
+
+/* Reminder */
+.wat-remind {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--guava-50);
+  border-radius: 12px;
+}
+
+.wat-remind__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--guava-deep);
+  background: var(--white);
+  border-radius: 9px;
+}
+
+.wat-remind div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wat-remind strong {
+  font-size: 12.5px;
+}
+
+.wat-remind div span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Chart footer */
+.wat-chart-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.wat-chart-foot__goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b85f0f;
+  font-weight: 600;
+}
+
+.wat-chart-foot__goal::before {
+  content: '';
+  width: 16px;
+  border-top: 2px dashed var(--mango);
+}
+
+/* Log */
+.wat-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wat-log li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wat-log li:last-child {
+  border-bottom: 0;
+}
+
+.wat-log li > div:not(.ap-rowmenu) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.wat-log li span:not(.wat-log__icon) {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.wat-log__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--blue);
+  background: var(--blue-tint);
+  border-radius: 9px;
+}
+
+.wat-log__edit {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--guava-deep-aa);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.wat-log__edit:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+
+@media (max-width: 1023px) {
+  .wat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .wat-main {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wat-side {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wat-bottle__water,
+  .wat-bottle__water::before {
+    transition: none;
+    animation: none;
+  }
+}

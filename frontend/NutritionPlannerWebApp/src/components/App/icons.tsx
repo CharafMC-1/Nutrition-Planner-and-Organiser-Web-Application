@@ -138,3 +138,16 @@ export const SlidersIcon = (p: IconProps) => (
     <path d="M5 7h9M18 7h1M5 17h1M10 17h9M14 5v4M6 15v4" />
   </Outline>
 )
+
+export const CupIcon = (p: IconProps) => (
+  <Outline {...p}>
+    <path d="M7 4h10l-1.2 15a1.5 1.5 0 0 1-1.500 1.400h-4.600A1.500 1.500 0 0 1 8.200 19Z" />
+    <path d="M7.500 10h9" />
+  </Outline>
+)
+export const BottleIcon = (p: IconProps) => (
+  <Outline {...p}>
+    <path d="M10 3h4v2.500l1.500 2.500v11a1.500 1.500 0 0 1-1.500 1.500h-4A1.500 1.500 0 0 1 8.500 19V8L10 5.500Z" />
+    <path d="M8.500 12h7" />
+  </Outline>
+)
