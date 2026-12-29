@@ -16,7 +16,7 @@ interface BarChartProps {
   ticks: number[]
   formatTick?: (value: number) => string
   /** Dashed orange target line with a pill label (blueprint chart rules). */
-  goal?: { value: number; label: string }
+  goal?: { value: number; label?: string }
   height?: number
   description: string
 }
@@ -75,10 +75,14 @@ export function BarChart({ bars, max, ticks, formatTick = String, goal, height =
         {goal && (
           <g>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(goal.value)} y2={y(goal.value)} stroke="#ff9f45" strokeWidth="1.5" strokeDasharray="5 4" />
-            <rect x={W - PAD.right - 92} y={y(goal.value) - 21} width="90" height="17" rx="8.5" fill="#fff0e0" />
-            <text x={W - PAD.right - 47} y={y(goal.value) - 9} textAnchor="middle" style={{ fill: '#b85f0f', fontWeight: 600 }}>
-              {goal.label}
-            </text>
+            {goal.label && (
+              <>
+                <rect x={W - PAD.right - 92} y={y(goal.value) - 21} width="90" height="17" rx="8.5" fill="#fff0e0" />
+                <text x={W - PAD.right - 47} y={y(goal.value) - 9} textAnchor="middle" style={{ fill: '#b85f0f', fontWeight: 600 }}>
+                  {goal.label}
+                </text>
+              </>
+            )}
           </g>
         )}
       </svg>
