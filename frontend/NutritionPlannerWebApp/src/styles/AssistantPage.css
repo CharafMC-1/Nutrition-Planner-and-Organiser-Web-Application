@@ -1,0 +1,140 @@
+/* AI Assistant: food image upload. Uses the shared Afiya tokens from ProfilePage.css. */
+.as-card {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+
+.as-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  background: var(--guava-50);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.as-drop.is-dragging {
+  background: var(--guava-100);
+  border-color: var(--guava);
+}
+
+.as-drop__title {
+  margin: 6px 0 0;
+  font-size: 1.0625rem;
+}
+
+.as-drop p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.as-drop small {
+  color: var(--muted);
+}
+
+.as-link {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--guava-deep-aa);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.as-link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+
+.as-preview {
+  margin: 0;
+}
+
+.as-preview__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.as-preview__frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  height: auto;
+  border-radius: 12px;
+}
+
+.as-preview__remove {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+}
+
+.as-preview__remove:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.as-preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.as-preview figcaption strong {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-analyze {
+  width: 100%;
+}
+
+.as-analyze:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.as-card .pf-banner {
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .as-drop {
+    padding: 22px 12px;
+  }
+
+  .as-preview__frame img {
+    max-height: 280px;
+  }
+}

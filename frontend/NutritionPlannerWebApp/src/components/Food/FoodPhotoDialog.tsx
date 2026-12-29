@@ -3,21 +3,10 @@ import type { ChangeEvent, DragEvent } from 'react'
 import { CameraIcon, XIcon } from '../App/icons'
 import { AlertIcon, InfoIcon } from '../../pages/Login/icons'
 import type { MealType } from '../../data/nutrition'
+import { useFoodPhoto } from '../../hooks/useFoodPhoto'
 import { FoodAnalysisReview } from './FoodAnalysisReview'
 import type { ReviewedEntry } from './FoodAnalysisReview'
-
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png']
-const MAX_BYTES = 5 * 1024 * 1024
-
-function validatePhoto(file: File): string | undefined {
-  if (!ACCEPTED_TYPES.includes(file.type)) return 'Choose a JPG or PNG image.'
-  if (file.size > MAX_BYTES) return 'That photo is larger than 5 MB. Choose a smaller one.'
-  return undefined
-}
-
-function formatSize(bytes: number) {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+import { FOOD_PHOTO_ACCEPT, FOOD_PHOTO_FORMATS_LABEL, FOOD_PHOTO_MAX_MB, formatFileSize } from './foodPhoto'
 
 interface FoodPhotoDialogProps {
   open: boolean
@@ -34,8 +23,7 @@ interface FoodPhotoDialogProps {
 export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { photo, error, select, clear } = useFoodPhoto()
   const [dragging, setDragging] = useState(false)
   const [reviewing, setReviewing] = useState(false)
 
@@ -46,41 +34,23 @@ export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogPro
     if (!open && dialog.open) dialog.close()
   }, [open])
 
-  // Free the preview's object URL when it is replaced or the dialog unmounts.
-  useEffect(() => {
-    if (!photo) return
-    return () => URL.revokeObjectURL(photo.url)
-  }, [photo])
-
   // Close and start empty the next time the dialog opens.
   function close() {
-    setPhoto(null)
-    setError(null)
+    clear()
     setDragging(false)
     setReviewing(false)
     onClose()
   }
 
-  function accept(file: File | undefined) {
-    if (!file) return
-    const problem = validatePhoto(file)
-    if (problem) {
-      setError(problem)
-      return
-    }
-    setError(null)
-    setPhoto({ file, url: URL.createObjectURL(file) })
-  }
-
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    accept(event.target.files?.[0])
+    select(event.target.files?.[0])
     event.target.value = '' // allow choosing the same file again
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setDragging(false)
-    accept(event.dataTransfer.files[0])
+    select(event.dataTransfer.files[0])
   }
 
   return (
@@ -100,7 +70,7 @@ export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogPro
         </button>
       </div>
 
-      <input ref={inputRef} type="file" accept="image/jpeg,image/png" className="pf-sr-only" tabIndex={-1} aria-hidden="true" onChange={handleChange} />
+      <input ref={inputRef} type="file" accept={FOOD_PHOTO_ACCEPT} className="pf-sr-only" tabIndex={-1} aria-hidden="true" onChange={handleChange} />
 
       {reviewing && photo ? (
         <FoodAnalysisReview
@@ -119,7 +89,7 @@ export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogPro
           <img src={photo.url} alt="Preview of the food photo you chose" />
           <figcaption>
             <strong>{photo.file.name}</strong>
-            <span>{formatSize(photo.file.size)}</span>
+            <span>{formatFileSize(photo.file.size)}</span>
           </figcaption>
         </figure>
       ) : (
@@ -139,7 +109,7 @@ export function FoodPhotoDialog({ open, onClose, onConfirm }: FoodPhotoDialogPro
           <button type="button" className="pf-btn pf-btn--secondary" onClick={() => inputRef.current?.click()}>
             Choose photo
           </button>
-          <small>JPG or PNG, up to 5 MB</small>
+          <small>{FOOD_PHOTO_FORMATS_LABEL}, up to {FOOD_PHOTO_MAX_MB} MB</small>
         </div>
       )}
 
