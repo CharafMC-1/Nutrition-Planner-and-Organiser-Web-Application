@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 
-import { CreateProfileRequest } from "../../dto/createProfileRequest.ts";
-import { UpdateProfileRequest } from "../../dto/updateProfileRequest.ts";
+import { CreateProfileRequest } from "../../dto/UserProfileDTOs/createProfileRequest.ts";
+import { UpdateProfileRequest } from "../../dto/UserProfileDTOs/updateProfileRequest.ts";
 
 import {createUserProfile, getUserProfile, updateUserProfile, deleteUserProfile} from "./service.ts";
 

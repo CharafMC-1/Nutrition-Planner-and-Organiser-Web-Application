@@ -1,7 +1,7 @@
 import { db } from "../../config/config.ts";
 
-import type { CreateProfileData } from "../../dto/createProfileRequest.ts";
-import type { UpdateProfileData } from "../../dto/updateProfileRequest.ts";
+import type { CreateProfileData } from "../../dto/UserProfileDTOs/createProfileRequest.ts";
+import type { UpdateProfileData } from "../../dto/UserProfileDTOs/updateProfileRequest.ts";
 
 
 // Create Profile

@@ -1,5 +1,5 @@
-import type { CreateProfileData } from "../../dto/createProfileRequest.ts";
-import type { UpdateProfileData } from "../../dto/updateProfileRequest.ts";
+import type { CreateProfileData } from "../../dto/UserProfileDTOs/createProfileRequest.ts";
+import type { UpdateProfileData } from "../../dto/UserProfileDTOs/updateProfileRequest.ts";
 
 import { insertProfile, findProfileByUserId, updateProfileByUserId, deleteProfileByUserId} from "./repository.ts";
 

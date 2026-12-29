@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import { LoginRequest } from "../../dto/loginRequest.ts";
-import { RegisterRequest } from "../../dto/registerRequest.ts";
+import { LoginRequest } from "../../dto/AuthenticationDTOs/loginRequest.ts";
+import { RegisterRequest } from "../../dto/AuthenticationDTOs/registerRequest.ts";
 import { registerUser, loginUser, getCurrentUser } from "./service.ts";
 
 

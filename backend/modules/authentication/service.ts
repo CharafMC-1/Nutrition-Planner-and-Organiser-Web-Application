@@ -1,8 +1,8 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 
-import type { LoginData } from "../../dto/loginRequest.ts";
-import type { RegisterData } from "../../dto/registerRequest.ts";
+import type { LoginData } from "../../dto/AuthenticationDTOs/loginRequest.ts";
+import type { RegisterData } from "../../dto/AuthenticationDTOs/registerRequest.ts";
 
 import { createUser, findUserByEmail, findUserById } from "./repository.ts";
 
