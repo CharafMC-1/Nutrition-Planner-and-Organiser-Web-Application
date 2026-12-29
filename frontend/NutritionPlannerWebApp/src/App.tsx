@@ -3,6 +3,7 @@ import './App.css'
 import type { ShellSection } from './components/Profile/AppShell'
 import { RequireAuth } from './auth/RequireAuth'
 import { SignOut } from './auth/SignOut'
+import AssistantPage from './pages/Assistant/AssistantPage'
 import DashboardPage from './pages/Dashboard/DashboardPage'
 import FoodDiaryPage from './pages/Food/FoodDiaryPage'
 import FoodSearchPage from './pages/Food/FoodSearchPage'
@@ -28,6 +29,7 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
   [APP_ROUTES.dashboard]: () => <DashboardPage />,
+  [APP_ROUTES.assistant]: () => <AssistantPage />,
   [APP_ROUTES.nutritionTracker]: () => <CalorieTrackerPage />,
   [APP_ROUTES.macros]: () => <MacroTrackerPage />,
   [APP_ROUTES.water]: () => <WaterTrackerPage />,
@@ -46,7 +48,6 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
 
 // Pages that are linked from the app but not built yet: they get a clear placeholder instead of the Login screen.
 const UNAVAILABLE_APP_PAGES: Record<string, { title: string; section: ShellSection }> = {
-  [APP_ROUTES.assistant]: { title: 'AI Assistant', section: 'assistant' },
   [APP_ROUTES.reports]: { title: 'Reports', section: 'reports' },
   [APP_ROUTES.settings.health]: { title: 'Health information', section: 'settings' },
   [APP_ROUTES.settings.dietary]: { title: 'Dietary preferences', section: 'settings' },
