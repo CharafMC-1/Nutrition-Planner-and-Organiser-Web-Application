@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-
+import { errorHandler } from "./middlewares/errorHandler.ts";
 import authRoutes from "./modules/authentication/routes.ts";
 import UserProfileRoutes from "./modules/UserProfile/routes.ts";
 import UserAllergiesRoutes from "./modules/Allergies/routes.ts";
@@ -31,6 +31,12 @@ app.use("/auth", authRoutes);
 app.use("/profile", UserProfileRoutes);
 app.use("/allergies", UserAllergiesRoutes);
 app.use("/diseases", diseaseRoutes);
+
+
+
+
+// Global Error Handler
+app.use(errorHandler);
 
 // Start Server
 app.listen(PORT, () => {
