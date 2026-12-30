@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 
-import { AddIngredientRequest } from "../../dto/addIngredientRequest.ts";
-import { IngredientIdRequest } from "../../dto/ingredientIdRequest.ts";
-import { IngredientQueryRequest } from "../../dto/ingredientQueryRequest.ts";
+import { AddIngredientRequest } from "../../dto/IngredientsDTOs/addIngredientRequest.ts";
+import { IngredientIdRequest } from "../../dto//IngredientsDTOs/ingredientIdRequest.ts";
+import { IngredientQueryRequest } from "../../dto//IngredientsDTOs/ingredientQueryRequest.ts";
 
 import {
     getAllIngredients,

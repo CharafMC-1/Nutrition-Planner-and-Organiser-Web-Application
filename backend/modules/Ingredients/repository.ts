@@ -1,7 +1,7 @@
 import { db } from "../../config/config.ts";
 
-import type { AddIngredientData } from "../../dto/addIngredientRequest.ts";
-import type { IngredientQueryData } from "../../dto/ingredientQueryRequest.ts";
+import type { AddIngredientData } from "../../dto/IngredientsDTOs/addIngredientRequest.ts";
+import type { IngredientQueryData } from "../../dto/IngredientsDTOs/ingredientQueryRequest.ts";
 
 
 // Get All Ingredients
