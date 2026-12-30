@@ -3,10 +3,14 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { errorHandler } from "./middlewares/errorHandler.ts";
+//built routes start
 import authRoutes from "./modules/authentication/routes.ts";
 import UserProfileRoutes from "./modules/UserProfile/routes.ts";
 import UserAllergiesRoutes from "./modules/Allergies/routes.ts";
 import diseaseRoutes from "./modules/Diseases/routes.ts";
+import ingredientsRoutes from "./modules/Ingredients/routes.ts";
+
+//built routes end
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -31,6 +35,7 @@ app.use("/auth", authRoutes);
 app.use("/profile", UserProfileRoutes);
 app.use("/allergies", UserAllergiesRoutes);
 app.use("/diseases", diseaseRoutes);
+app.use("/ingredients", ingredientsRoutes);
 
 
 
