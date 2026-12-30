@@ -1,0 +1,203 @@
+/*
+ * Registration page — Design Blueprint screen 02.
+ * Layout, tokens and shared controls come from ../Login/LoginPage.css (the page root
+ * carries both .login-page and .register-page). This file only adds what screen 02
+ * has and screen 01 doesn't, scoped under .register-page.
+ */
+
+/* "Same split layout; 440px form with two-column name row." */
+.register-page .login-card {
+  max-width: 440px;
+}
+
+.register-page .login-form {
+  margin-top: 26px;
+}
+
+.register-page .login-field {
+  margin-bottom: 16px;
+}
+
+.register-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.register-name-row .login-field {
+  min-width: 0;
+}
+
+/* Login's error line is a flex row, which swallows the space before an inline
+   "Log in instead" link; plain block flow keeps the sentence intact. */
+.register-page .login-field__error {
+  display: block;
+}
+
+/* Name inputs have no leading icon. */
+.register-page .register-input--plain {
+  padding: 0 14px;
+}
+
+/* Email "live validation tick": pale Pineapple border + Guava tick. */
+.register-page .register-input--valid {
+  border-color: #ffe08f;
+}
+
+.register-page .register-input--valid:focus-within {
+  border-color: var(--guava);
+}
+
+.register-valid-tick {
+  flex: none;
+  margin-right: 8px;
+  color: var(--guava);
+  animation: register-pop var(--t-standard) var(--ease-pop);
+}
+
+@keyframes register-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Four-segment password strength meter */
+.register-strength {
+  margin-top: 10px;
+}
+
+.register-strength__bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.register-strength__bar {
+  height: 4px;
+  background: #efe5e0;
+  border-radius: 999px;
+  transition: background-color var(--t-standard) var(--ease-out);
+}
+
+.register-strength[data-score='1'] .is-on {
+  background: var(--error);
+}
+
+.register-strength[data-score='2'] .is-on {
+  background: var(--mango);
+}
+
+.register-strength[data-score='3'] .is-on {
+  background: var(--guava);
+}
+
+.register-strength[data-score='4'] .is-on {
+  background: var(--green);
+}
+
+.register-strength__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.register-strength__label {
+  font-weight: 500;
+}
+
+/* Text colours are darker than the bar colours so the small label stays legible. */
+.register-strength[data-score='1'] .register-strength__label {
+  color: var(--error);
+}
+
+.register-strength[data-score='2'] .register-strength__label {
+  color: #b5621a;
+}
+
+.register-strength[data-score='3'] .register-strength__label {
+  color: var(--guava-deep-aa);
+}
+
+.register-strength[data-score='4'] .register-strength__label {
+  color: #3d7d4a;
+}
+
+.register-strength__hint {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Terms & health-data consent */
+.register-consent {
+  margin: 4px 0 22px;
+}
+
+.register-page .register-consent__label {
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6f5f64;
+  user-select: auto;
+}
+
+.register-consent__label .login-checkbox__box {
+  margin-top: 1px;
+}
+
+.register-page .register-consent__label input {
+  top: 1px;
+}
+
+.register-consent--error .login-checkbox__box {
+  border-color: var(--error);
+}
+
+.register-consent .login-field__error {
+  margin-left: 27px;
+}
+
+/* Long success message: keep the toast readable. */
+.register-page .login-toast {
+  max-width: 420px;
+  line-height: 1.4;
+}
+
+/* Below 1024 px Login makes every .login-checkbox a 44 px row; keep the consent text top-aligned. */
+@media (max-width: 1023px) {
+  .register-page .register-consent__label {
+    align-items: flex-start;
+    padding: 4px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-page .login-form {
+    margin-top: 22px;
+  }
+
+  .register-name-row {
+    gap: 0 12px;
+  }
+}
+
+/* Very narrow phones: stack the name row. */
+@media (max-width: 359px) {
+  .register-name-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-valid-tick {
+    animation: none;
+  }
+}
