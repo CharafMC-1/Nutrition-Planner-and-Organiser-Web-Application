@@ -238,7 +238,8 @@ CREATE TABLE Meal (
         REFERENCES MealHistory(id) ON DELETE CASCADE,
 
     FOREIGN KEY (category_id)
-        REFERENCES MealCategory(id)
+        REFERENCES MealCategory(id),
+    UNIQUE (meal_history_id, category_id) --Charaf Note: to restrict the user from eating the same meal category multiple times per day (ex: eating breakfast twice)     
 );
 
 
