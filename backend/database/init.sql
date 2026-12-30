@@ -186,12 +186,26 @@ CREATE TABLE MealHistory (
     user_id INT NOT NULL,
     date DATE NOT NULL DEFAULT CURRENT_DATE,
 
+    total_calories DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_calories >= 0),
+
+    total_protein DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_protein >= 0),
+
+    total_carbohydrates DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_carbohydrates >= 0),
+
+    total_fat DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_fat >= 0),
+
+    total_fiber DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_fiber >= 0),
+
     FOREIGN KEY (user_id)
         REFERENCES UserAccount(id) ON DELETE CASCADE,
 
     UNIQUE (user_id, date)
 );
-
 
 
 -- MEAL
@@ -201,8 +215,24 @@ CREATE TABLE Meal (
     id SERIAL PRIMARY KEY,
     meal_history_id INT NOT NULL,
     category_id INT NOT NULL,
+
     name VARCHAR(150) NOT NULL,
     meal_time TIME,
+
+    total_calories DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_calories >= 0),
+
+    total_protein DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_protein >= 0),
+
+    total_carbohydrates DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_carbohydrates >= 0),
+
+    total_fat DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_fat >= 0),
+
+    total_fiber DECIMAL(10,2) NOT NULL DEFAULT 0
+        CHECK (total_fiber >= 0),
 
     FOREIGN KEY (meal_history_id)
         REFERENCES MealHistory(id) ON DELETE CASCADE,
@@ -212,16 +242,20 @@ CREATE TABLE Meal (
 );
 
 
-
--- MEAL ITEM
+-- MEAL ITEM, Charaf Note: The portion is the actual weight that the user ate
 
 
 CREATE TABLE MealItem (
     id SERIAL PRIMARY KEY,
     meal_id INT NOT NULL,
+
     name VARCHAR(150) NOT NULL,
 
-    portion_g DECIMAL(10,2) CHECK (portion_g > 0),
+    total_weight_g DECIMAL(10,2) NOT NULL
+        CHECK (total_weight_g > 0),
+
+    portion_g DECIMAL(10,2) NOT NULL
+        CHECK (portion_g > 0),
 
     calories DECIMAL(10,2) NOT NULL DEFAULT 0
         CHECK (calories >= 0),
@@ -237,6 +271,8 @@ CREATE TABLE MealItem (
 
     fiber DECIMAL(10,2) NOT NULL DEFAULT 0
         CHECK (fiber >= 0),
+
+    CHECK (portion_g <= total_weight_g),
 
     FOREIGN KEY (meal_id)
         REFERENCES Meal(id) ON DELETE CASCADE
