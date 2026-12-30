@@ -361,7 +361,8 @@ CREATE TABLE DietPlanItem (
         REFERENCES DietPlan(id) ON DELETE CASCADE,
 
     FOREIGN KEY (meal_category_id)
-        REFERENCES MealCategory(id)
+        REFERENCES MealCategory(id),
+    UNIQUE (diet_plan_id, day_number, meal_category_id)    
 );
 
 
