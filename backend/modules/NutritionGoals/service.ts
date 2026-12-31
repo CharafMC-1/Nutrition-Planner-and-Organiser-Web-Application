@@ -14,7 +14,7 @@ const GOAL_TO_DB: Record<Goal, string> = {
     health: "healthy eating",
 };
 
-const DB_TO_GOAL: Record<string, Goal> = Object.fromEntries(
+export const DB_TO_GOAL: Record<string, Goal> = Object.fromEntries(
     Object.entries(GOAL_TO_DB).map(([id, db]) => [db, id as Goal])
 );
 
