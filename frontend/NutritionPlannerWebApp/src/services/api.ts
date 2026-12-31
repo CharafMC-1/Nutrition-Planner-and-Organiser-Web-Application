@@ -36,20 +36,30 @@ function getApiBaseUrl(): string | undefined {
   return url && url.trim() !== '' ? url.trim().replace(/\/+$/, '') : undefined
 }
 
+/** Full URL of a backend path (for things the browser loads itself, such as <img src>). */
+export function apiUrl(path: string): string {
+  return `${getApiBaseUrl() ?? ''}${path}`
+}
+
+/** Sends JSON, or a raw `Blob`/`File` (e.g. an image) as the body. */
 export async function apiRequest<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
   const base = getApiBaseUrl()
   if (!base) {
     throw new ApiError('unavailable', 'The backend address (VITE_API_BASE_URL) is not configured.')
   }
 
+  const isBlob = body instanceof Blob
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   let res: Response
   try {
     res = await fetch(`${base}${path}`, {
       method,
-      headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: {
+        Accept: 'application/json',
+        ...(isBlob ? { 'Content-Type': body.type } : body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: isBlob ? body : body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'include',
       signal: controller.signal,
     })

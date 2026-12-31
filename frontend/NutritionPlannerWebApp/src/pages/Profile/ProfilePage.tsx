@@ -1,31 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useApiData } from '../../hooks/useApiData'
 import { AppShell } from '../../components/Profile/AppShell'
 import type { ShellUser } from '../../components/Profile/AppShell'
+import { ErrorNotice, LoadingBlock } from '../../components/App/DataState'
 import { DiscardDialog } from '../../components/Profile/DiscardDialog'
 import { ProfileForm } from '../../components/Profile/ProfileForm'
+import type { AvatarChange } from '../../components/Profile/ProfileForm'
 import { SettingsNav } from '../../components/Profile/SettingsNav'
 import { SuccessToast } from '../../components/Profile/SuccessToast'
-import { InfoIcon } from '../Login/icons'
-import { SAMPLE_PROFILE, initialsOf } from './profile'
-import type { UserProfile } from './profile'
+import { fetchProfile, saveProfile } from '../../services/profileService'
+import { initialsOf } from './profile'
+import type { EditableProfile, UserProfile } from './profile'
 import { APP_ROUTES } from './routes'
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard'
+import '../../styles/AppPages.css'
 import '../../styles/ProfilePage.css'
 
 const BREADCRUMB = [{ label: 'Settings', href: APP_ROUTES.settings.personal }, { label: 'Personal profile' }]
 
-function toShellUser(profile: UserProfile): ShellUser {
+function toShellUser(profile: UserProfile | null): ShellUser {
+  if (!profile) return { name: '', initials: '?' }
   return {
     name: `${profile.firstName} ${profile.lastName}`.trim() || profile.email,
     initials: initialsOf(profile.firstName, profile.lastName),
-    plan: profile.plan,
     avatarUrl: profile.avatarUrl,
   }
 }
 
 export default function ProfilePage() {
-  // Frontend only: no backend yet, so the page starts from the blueprint sample data.
-  const [saved, setSaved] = useState<UserProfile>(SAMPLE_PROFILE)
+  const { data: saved, failed: loadError, reload: load, setData: setSaved } = useApiData(fetchProfile)
   const [dirty, setDirty] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const guard = useUnsavedChangesGuard(dirty)
@@ -39,9 +42,11 @@ export default function ProfilePage() {
     }
   }, [])
 
-  function handleSave(profile: UserProfile, message: string) {
+  async function handleSave(changes: Partial<EditableProfile>, avatar: AvatarChange) {
+    const profile = await saveProfile(changes, avatar)
     setSaved(profile)
-    setToast(message)
+    setToast('Profile updated')
+    return profile
   }
 
   return (
@@ -51,15 +56,9 @@ export default function ProfilePage() {
           <SettingsNav active="personal" />
 
           <div className="settings-main">
-            <div className="pf-banner pf-banner--info" role="note">
-              <InfoIcon />
-              <p>
-                <strong>Demo mode.</strong> Showing sample data from the design. Changes stay in this browser tab and
-                aren&rsquo;t sent to a server.
-              </p>
-            </div>
-
-            <ProfileForm saved={saved} onSave={handleSave} onDirtyChange={setDirty} />
+            {loadError && <ErrorNotice message="We couldn't load your profile." onRetry={load} />}
+            {!saved && !loadError && <LoadingBlock label="Loading your profile" height={420} />}
+            {saved && <ProfileForm saved={saved} onSave={handleSave} onDirtyChange={setDirty} />}
           </div>
         </div>
       </AppShell>

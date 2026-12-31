@@ -1,8 +1,7 @@
 /**
  * Profile data for the Personal profile page (blueprint screen 35).
  *
- * Frontend only: the page is not connected to a backend. It starts from the
- * blueprint's sample data and keeps edits in memory for the current tab.
+ * The data comes from the backend (see services/profileService.ts).
  */
 
 export type Sex = 'female' | 'male' | 'prefer_not_to_say'
@@ -28,32 +27,11 @@ export interface UserProfile {
   timeZone: string
   bio: string
   avatarUrl: string | null
-  /** Subscription plan name shown in the header, e.g. "Premium". */
-  plan?: string
 }
 
 /** Fields the Personal profile form can change. */
-export type EditableProfile = Omit<UserProfile, 'emailVerified' | 'avatarUrl' | 'plan'>
+export type EditableProfile = Omit<UserProfile, 'emailVerified' | 'avatarUrl'>
 export type EditableField = keyof EditableProfile
-
-/** Sample data from the design blueprint. */
-export const SAMPLE_PROFILE: UserProfile = {
-  firstName: 'Layla',
-  lastName: 'Haddad',
-  displayName: 'Layla H.',
-  email: 'layla.haddad@gmail.com',
-  emailVerified: true,
-  phone: '+961 71 234 567',
-  dateOfBirth: '1997-03-14',
-  sex: 'female',
-  country: 'LB',
-  language: 'en',
-  units: 'metric',
-  timeZone: 'Asia/Beirut',
-  bio: 'Busy architect learning to cook healthier, one bowl at a time.',
-  avatarUrl: null,
-  plan: 'Premium',
-}
 
 const EDITABLE_FIELDS: readonly EditableField[] = [
   'firstName', 'lastName', 'displayName', 'email', 'phone', 'dateOfBirth',
