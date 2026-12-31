@@ -81,6 +81,7 @@ test("copy a day and read a range of totals", async () => {
     const copied = await api("POST", "/diary/copy", { fromDate: DAY, toDate: "2026-03-11" }, cookie);
     assert.equal(copied.body.copied, 2);
     assert.equal((await api("POST", "/diary/copy", { fromDate: DAY, toDate: DAY }, cookie)).status, 400);
+    assert.equal((await api("POST", "/diary/copy", { fromDate: DAY, toDate: "2026-03-11" }, cookie)).body.copied, 0, "copying twice adds nothing");
 
     const range = await api("GET", `/diary/range?from=${DAY}&to=2026-03-12`, undefined, cookie);
     assert.deepEqual(range.body.days.map((d: any) => [d.date, d.kcal]), [[DAY, 380], ["2026-03-11", 380]]);

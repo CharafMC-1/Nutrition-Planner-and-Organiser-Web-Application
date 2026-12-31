@@ -72,10 +72,13 @@ export async function removeEntry(userId: number, entryId: number) {
 
 // Copy every entry of one day into another (e.g. "copy yesterday")
 export async function copyDay(userId: number, fromDate: string, toDate: string) {
-    const source = await listEntries(userId, fromDate);
+    const [source, existing] = await Promise.all([listEntries(userId, fromDate), listEntries(userId, toDate)]);
 
     return inTransaction(async (client) => {
+        let copied = 0;
         for (const entry of source) {
+            // Copying twice must not duplicate: skip what the day already has
+            if (existing.some((e: any) => e.meal === entry.meal && e.name === entry.name)) continue;
             const fields: EntryFields = {
                 meal: entry.meal, name: entry.name, portion: entry.portion ?? "1 serving",
                 kcal: Number(entry.kcal), protein: Number(entry.protein), carbs: Number(entry.carbs),
@@ -86,7 +89,8 @@ export async function copyDay(userId: number, fromDate: string, toDate: string) 
             const mealId = await ensureMeal(client, historyId, categoryId!, MEAL_NAMES[fields.meal]);
             await insertItem(client, mealId, fields);
             await recomputeTotals(client, mealId, historyId);
+            copied += 1;
         }
-        return source.length;
+        return copied;
     });
 }
