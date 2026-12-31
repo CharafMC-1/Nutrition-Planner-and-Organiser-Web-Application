@@ -18,7 +18,8 @@ test("a new account has a personal profile with defaults", async () => {
     assert.deepEqual(
         { ...res.body.profile, avatarVersion: null },
         { firstName: "Test", lastName: "User", email, displayName: "", phone: "", dateOfBirth: "", sex: "",
-          country: "", language: "en", units: "metric", timeZone: "", bio: "", hasAvatar: false, avatarVersion: null },
+          country: "", language: "en", units: "metric", timeZone: "", bio: "", hasAvatar: false, avatarVersion: null,
+          heightCm: null, weightKg: null, goalWeightKg: null, hasBodyProfile: false },
     );
 });
 
@@ -68,6 +69,8 @@ test("sex and birthday need the body-metrics profile (created by onboarding)", a
     const view = await api("GET", "/profile/personal", undefined, cookie);
     assert.equal(view.body.profile.sex, "female");
     assert.equal(view.body.profile.dateOfBirth, "1997-03-14"); // plain date, no time-zone shift
+    assert.equal(view.body.profile.heightCm, 165);
+    assert.equal(view.body.profile.hasBodyProfile, true);
 
     const edit = await api("PATCH", "/profile/personal", { sex: "male", dateOfBirth: "1990-12-31", firstName: "Omar" }, cookie);
     assert.equal(edit.body.profile.sex, "male");

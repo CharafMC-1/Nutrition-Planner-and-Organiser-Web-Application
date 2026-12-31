@@ -8,6 +8,8 @@ import authRoutes from "./modules/authentication/routes.ts";
 import UserProfileRoutes from "./modules/UserProfile/routes.ts";
 import UserAllergiesRoutes from "./modules/Allergies/routes.ts";
 import diseaseRoutes from "./modules/Diseases/routes.ts";
+import nutritionGoalRoutes from "./modules/NutritionGoals/routes.ts";
+import foodPreferenceRoutes from "./modules/FoodPreferences/routes.ts";
 import ingredientsRoutes from "./modules/Ingredients/routes.ts";
 
 //built routes end
@@ -35,6 +37,8 @@ app.use("/auth", authRoutes);
 app.use("/profile", UserProfileRoutes);
 app.use("/allergies", UserAllergiesRoutes);
 app.use("/diseases", diseaseRoutes);
+app.use("/nutrition-goals", nutritionGoalRoutes);
+app.use("/food-preferences", foodPreferenceRoutes);
 app.use("/ingredients", ingredientsRoutes);
 
 
