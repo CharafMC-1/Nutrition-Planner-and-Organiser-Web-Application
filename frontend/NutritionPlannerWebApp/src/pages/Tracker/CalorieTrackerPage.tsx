@@ -2,54 +2,62 @@ import { useState } from 'react'
 import { AppPage } from '../../components/App/AppPage'
 import { BarChart } from '../../components/App/BarChart'
 import { DayStrip } from '../../components/App/DayStrip'
+import { ErrorNotice, LoadingBlock } from '../../components/App/DataState'
 import { Ring } from '../../components/App/Ring'
 import { ProgressBar } from '../../components/App/ProgressBar'
 import type { BarTone } from '../../components/App/ProgressBar'
 import { PencilIcon, TargetIcon, UtensilsIcon } from '../../components/App/icons'
 import { NothingLogged } from '../../components/Tracker/NothingLogged'
 import { TrackerTabs } from '../../components/Tracker/TrackerTabs'
-import { BURNED_KCAL, DAILY_TARGET, TODAY_INDEX, WEEK_DAYS, caloriesRemaining, dayTotals, formatNumber, pct, sumEntries } from '../../data/nutrition'
+import { formatNumber, pct, sumEntries } from '../../data/nutrition'
 import type { DiaryEntry, MealType } from '../../data/nutrition'
+import { useApiData } from '../../hooks/useApiData'
 import { useDiary } from '../../hooks/useDiary'
-import { FlameIcon, PlusIcon } from '../Profile/icons'
+import { fetchRange, shortDateLabel, todayIso, weekDays } from '../../services/diaryService'
+import { PlusIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import '../../styles/TrackerPages.css'
 
-const WEEK_PROGRESS = [98, 97, 100, 78, 0, 0, 0] // sample adherence per day (Mon–Sun)
-const MEAL_BUDGET: { meal: MealType; label: string; budget: number }[] = [
-  { meal: 'breakfast', label: 'Breakfast', budget: 450 },
-  { meal: 'lunch', label: 'Lunch', budget: 600 },
-  { meal: 'snack', label: 'Snacks', budget: 200 },
-  { meal: 'dinner', label: 'Dinner', budget: 600 },
-]
-const EXERCISE = [
-  { name: 'Brisk walk', detail: '45 min · 5.2 km · Apple Health', kcal: 212 },
-  { name: 'Strength training', detail: '30 min · moderate', kcal: 100 },
+/** A simple guide: each meal's usual share of the daily calorie target. */
+const MEAL_SHARE: { meal: MealType; label: string; share: number }[] = [
+  { meal: 'breakfast', label: 'Breakfast', share: 0.25 },
+  { meal: 'lunch', label: 'Lunch', share: 0.35 },
+  { meal: 'snack', label: 'Snacks', share: 0.1 },
+  { meal: 'dinner', label: 'Dinner', share: 0.3 },
 ]
 
 /** Intake per hour of day, from the entries' clock times. */
 function hourlyIntake(entries: DiaryEntry[]) {
   const byHour = new Map<number, number>()
   for (const entry of entries) {
+    if (!entry.time) continue
     const [clock, period] = entry.time.split(' ')
     let hour = Number(clock.split(':')[0]) % 12
     if (period === 'PM') hour += 12
     byHour.set(hour, (byHour.get(hour) ?? 0) + entry.kcal)
   }
-  return [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((hour) => ({
+  return Array.from({ length: 24 }, (_, hour) => ({
     label: hour % 3 === 0 ? String(hour) : '',
     segments: byHour.has(hour) ? [{ value: byHour.get(hour) ?? 0, color: '#ff7096' }] : [],
   }))
 }
 
-/** Daily Calorie Tracker — blueprint screen 24 (PDF p. 36). */
+/** Daily Calorie Tracker: any day of this week, from the food diary. */
 export default function CalorieTrackerPage() {
-  const { entries } = useDiary()
-  const [day, setDay] = useState(TODAY_INDEX)
-  const totals = dayTotals(entries)
-  const remaining = caloriesRemaining(totals.kcal)
-  const net = totals.kcal - BURNED_KCAL
-  const isToday = day === TODAY_INDEX
+  const today = todayIso()
+  const days = weekDays(today)
+  const [day, setDay] = useState(() => Math.max(0, days.findIndex((d) => d.iso === today)))
+  const selected = days[day]
+  const diary = useDiary(selected.iso)
+  const week = useApiData(() => fetchRange(days[0].iso, days[6].iso), [days[0].iso, diary.totals.kcal])
+  const target = diary.targets?.calories ?? null
+  const eaten = Math.round(diary.totals.kcal)
+  const remaining = target === null ? null : target - eaten
+  const progress = days.map((d) => (target ? pct(week.data?.find((w) => w.date === d.iso)?.kcal ?? 0, target) : 0))
+  const logged = (week.data ?? []).filter((d) => d.kcal > 0)
+  const hourly = hourlyIntake(diary.entries)
+  const hourMax = Math.max(600, Math.ceil(Math.max(0, ...hourly.flatMap((h) => h.segments.map((s) => s.value))) / 300) * 300)
+  const weekAvg = logged.length ? Math.round(logged.reduce((s, d) => s + d.kcal, 0) / logged.length) : null
 
   return (
     <AppPage
@@ -59,29 +67,28 @@ export default function CalorieTrackerPage() {
       actions={<TrackerTabs current="Calories" />}
     >
       <div className="ap-toolbar">
-        <DayStrip selected={day} onSelect={setDay} progress={WEEK_PROGRESS} />
+        <DayStrip days={days} selected={day} onSelect={setDay} progress={progress} />
         <div className="ap-toolbar__group">
-          <button type="button" className="pf-btn pf-btn--secondary" disabled title="Exercise logging isn’t available yet">
-            Log exercise
-          </button>
-          <a className="pf-btn pf-btn--primary" href={APP_ROUTES.logFood}>
+          <a className="pf-btn pf-btn--primary" href={`${APP_ROUTES.logFood}?date=${selected.iso}`}>
             <PlusIcon size={16} /> Add food
           </a>
         </div>
       </div>
 
-      {!isToday ? (
-        <NothingLogged day={`${WEEK_DAYS[day].short} ${WEEK_DAYS[day].date}`} />
+      {diary.failed ? (
+        <ErrorNotice message="We couldn’t load your calories." onRetry={diary.reload} />
+      ) : diary.loading ? (
+        <LoadingBlock label="Loading your calories…" height={320} />
+      ) : diary.entries.length === 0 || target === null || remaining === null ? (
+        <NothingLogged day={shortDateLabel(selected.iso)} />
       ) : (
         <div className="ap-stack">
           <section className="ap-card trk-equation" aria-label="Calorie equation">
-            <Equation icon={<TargetIcon size={13} />} label="Goal" value={DAILY_TARGET.kcal} />
+            <Equation icon={<TargetIcon size={13} />} label="Goal" value={target} />
             <span className="trk-equation__op" aria-hidden="true">−</span>
-            <Equation icon={<UtensilsIcon size={13} />} label="Food" value={totals.kcal} />
-            <span className="trk-equation__op" aria-hidden="true">+</span>
-            <Equation icon={<FlameIcon size={13} />} label="Exercise" value={BURNED_KCAL} />
+            <Equation icon={<UtensilsIcon size={13} />} label="Food" value={eaten} />
             <span className="trk-equation__op" aria-hidden="true">=</span>
-            <Equation label="Remaining" value={remaining} accent />
+            <Equation label={remaining < 0 ? 'Over' : 'Remaining'} value={Math.abs(remaining)} accent />
           </section>
 
           <div className="trk-grid">
@@ -91,50 +98,32 @@ export default function CalorieTrackerPage() {
                   <h2 id="trk-hour-title" className="ap-card__title">
                     Intake by hour
                   </h2>
-                  <span className="ap-card__sub">Today</span>
+                  <span className="ap-card__sub">{shortDateLabel(selected.iso)}</span>
                 </div>
-                <BarChart bars={hourlyIntake(entries)} max={600} ticks={[0, 200, 400, 600]} height={200} description="Calories logged by hour of the day" />
+                <BarChart
+                  bars={hourly}
+                  max={hourMax}
+                  ticks={[0, hourMax / 3, (hourMax * 2) / 3, hourMax]}
+                  height={200}
+                  description="Calories logged by hour of the day"
+                />
                 <div className="ap-legend">
                   <span><i style={{ background: '#ff7096' }} />Calories logged</span>
-                  <span><i style={{ background: '#ff9f45' }} />Peak eating window 1–2 PM</span>
                 </div>
-              </section>
-
-              <section className="ap-card" aria-labelledby="trk-ex-title">
-                <div className="ap-card__head">
-                  <h2 id="trk-ex-title" className="ap-card__title">
-                    Exercise
-                  </h2>
-                  <button type="button" className="ap-link" disabled title="Exercise logging isn’t available yet">
-                    <PlusIcon size={12} /> Add
-                  </button>
-                </div>
-                <ul className="trk-exercise">
-                  {EXERCISE.map((item) => (
-                    <li key={item.name}>
-                      <span className="trk-exercise__icon"><FlameIcon size={16} /></span>
-                      <div>
-                        <strong>{item.name}</strong>
-                        <span>{item.detail}</span>
-                      </div>
-                      <strong className="trk-exercise__kcal">−{item.kcal} kcal</strong>
-                    </li>
-                  ))}
-                </ul>
               </section>
             </div>
 
             <div className="ap-stack">
-              <section className="ap-card trk-net" aria-label="Net calories">
-                <Ring value={pct(totals.kcal, DAILY_TARGET.kcal)} size={128} stroke={14} label={`${pct(totals.kcal, DAILY_TARGET.kcal)}% of goal`}>
-                  <strong className="trk-net__pct">{pct(totals.kcal, DAILY_TARGET.kcal)}%</strong>
+              <section className="ap-card trk-net" aria-label="Calories against goal">
+                <Ring value={pct(eaten, target)} size={128} stroke={14} label={`${pct(eaten, target)}% of goal`}>
+                  <strong className="trk-net__pct">{pct(eaten, target)}%</strong>
                   <span className="ap-card__sub">of goal</span>
                 </Ring>
                 <div>
-                  <span className="ap-card__sub">Net calories</span>
-                  <strong className="trk-net__value">{formatNumber(net)} kcal</strong>
-                  <span className={`ap-badge ap-badge--dot ${remaining < 0 ? 'ap-badge--red' : 'ap-badge--green'}`}>{remaining < 0 ? 'Over target' : 'Within healthy range'}</span>
-                  <p className="ap-card__sub">Avg. this week: 1,790 kcal</p>
+                  <span className="ap-card__sub">Calories eaten</span>
+                  <strong className="trk-net__value">{formatNumber(eaten)} kcal</strong>
+                  <span className={`ap-badge ap-badge--dot ${remaining < 0 ? 'ap-badge--red' : 'ap-badge--green'}`}>{remaining < 0 ? 'Over target' : 'Within your target'}</span>
+                  {weekAvg !== null && <p className="ap-card__sub">Avg. this week: {formatNumber(weekAvg)} kcal</p>}
                 </div>
               </section>
 
@@ -142,9 +131,11 @@ export default function CalorieTrackerPage() {
                 <h2 id="trk-meal-title" className="ap-card__title">
                   By meal
                 </h2>
+                <p className="ap-card__sub">Compared with a typical share of your target</p>
                 <ul className="trk-meals">
-                  {MEAL_BUDGET.map(({ meal, label, budget }) => {
-                    const kcal = sumEntries(entries.filter((e) => e.meal === meal)).kcal
+                  {MEAL_SHARE.map(({ meal, label, share }) => {
+                    const kcal = Math.round(sumEntries(diary.entries.filter((e) => e.meal === meal)).kcal)
+                    const budget = Math.round(target * share)
                     const tone: BarTone = kcal > budget ? 'mango' : kcal < budget / 2 ? 'green' : 'guava'
                     return (
                       <li key={meal}>
@@ -160,7 +151,7 @@ export default function CalorieTrackerPage() {
                   })}
                 </ul>
               </section>
-              <a className="ap-link" href={APP_ROUTES.foodDiary}>
+              <a className="ap-link" href={`${APP_ROUTES.foodDiary}?date=${selected.iso}`}>
                 <PencilIcon size={12} /> Edit in the food diary
               </a>
             </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApiData } from '../../hooks/useApiData'
-import { addDays, todayIso } from '../../services/diaryService'
+import { addDays, mondayOf, todayIso } from '../../services/diaryService'
 import { fetchWaterRange } from '../../services/waterService'
 import { BarChart } from '../App/BarChart'
 import { SegmentedControl } from '../App/SegmentedNav'
@@ -13,13 +13,6 @@ const BLUE = '#3f7fb8'
 const WEEKS_IN_MONTH_VIEW = 4
 
 const round1 = (n: number) => Math.round(n * 10) / 10
-
-/** Monday of the week containing `iso`. */
-function mondayOf(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number)
-  const weekday = (new Date(y, m - 1, d).getDay() + 6) % 7
-  return addDays(iso, -weekday)
-}
 
 /** "This week / This month" bar chart from the saved water totals, with the dashed goal line. */
 export function WeeklyHydrationChart({ todayMl, goalMl }: { todayMl: number; goalMl: number }) {
