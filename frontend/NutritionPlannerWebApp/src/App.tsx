@@ -15,6 +15,7 @@ import DailyPlanPage from './pages/Plans/DailyPlanPage'
 import MonthlyPlanPage from './pages/Plans/MonthlyPlanPage'
 import PlanConfigPage from './pages/Plans/PlanConfigPage'
 import PlanGeneratorPage from './pages/Plans/PlanGeneratorPage'
+import PreferencesSettingsPage from './pages/Settings/PreferencesSettingsPage'
 import WeeklyPlanPage from './pages/Plans/WeeklyPlanPage'
 import OnboardingPage from './pages/Onboarding/OnboardingPage'
 import HistoryPage from './pages/Progress/HistoryPage'
@@ -28,6 +29,8 @@ import WaterTrackerPage from './pages/Tracker/WaterTrackerPage'
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
+  [APP_ROUTES.settings.health]: () => <PreferencesSettingsPage kind="health" />,
+  [APP_ROUTES.settings.dietary]: () => <PreferencesSettingsPage kind="dietary" />,
   [APP_ROUTES.dashboard]: () => <DashboardPage />,
   [APP_ROUTES.assistant]: () => <AssistantPage />,
   [APP_ROUTES.nutritionTracker]: () => <CalorieTrackerPage />,
@@ -49,8 +52,6 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
 // Pages that are linked from the app but not built yet: they get a clear placeholder instead of the Login screen.
 const UNAVAILABLE_APP_PAGES: Record<string, { title: string; section: ShellSection }> = {
   [APP_ROUTES.reports]: { title: 'Reports', section: 'reports' },
-  [APP_ROUTES.settings.health]: { title: 'Health information', section: 'settings' },
-  [APP_ROUTES.settings.dietary]: { title: 'Dietary preferences', section: 'settings' },
   [APP_ROUTES.settings.account]: { title: 'Account & security', section: 'settings' },
   [APP_ROUTES.settings.notifications]: { title: 'Notifications', section: 'settings' },
   [APP_ROUTES.settings.connectedApps]: { title: 'Connected apps', section: 'settings' },
