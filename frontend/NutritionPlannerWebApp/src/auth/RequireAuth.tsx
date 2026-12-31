@@ -1,23 +1,18 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { APP_ROUTES } from '../pages/Profile/routes'
-import { isAuthConfigured } from '../services/authService'
 import { useAuth } from './authContext'
 
 /**
- * Shows its children only to a signed-in user; everyone else is sent to the Login page.
- *
- * While no login endpoint is configured (VITE_AUTH_LOGIN_URL unset — the backend isn't ready),
- * nobody *can* sign in, so the guard stays open and pages run in their demo mode instead of
- * locking everyone out. It starts enforcing as soon as the endpoint is configured.
+ * Shows its children only once the server has confirmed the session; everyone else is sent to
+ * the Login page. While the first check is still running it renders nothing.
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth()
-  const blocked = isAuthConfigured() && !isAuthenticated
+  const { status } = useAuth()
 
   useEffect(() => {
-    if (blocked) window.location.replace(APP_ROUTES.login)
-  }, [blocked])
+    if (status === 'unauthenticated') window.location.replace(APP_ROUTES.login)
+  }, [status])
 
-  return blocked ? null : children
+  return status === 'authenticated' ? children : null
 }

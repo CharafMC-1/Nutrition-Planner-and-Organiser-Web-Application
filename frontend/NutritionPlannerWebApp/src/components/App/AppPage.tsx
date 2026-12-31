@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { AppShell } from '../Profile/AppShell'
 import type { ShellSection } from '../Profile/AppShell'
-import { SAMPLE_USER } from '../../data/nutrition'
+import { useAuth } from '../../auth/authContext'
 import '../../styles/AppPages.css'
 
 interface AppPageProps {
@@ -17,9 +17,12 @@ interface AppPageProps {
 
 /**
  * Frame for every signed-in page: the app shell (sidebar, top bar, mobile tab bar) with the
- * sample user. The `profile-page` class supplies the shared design tokens the shell uses.
+ * signed-in user (the backend only provides their email so far). The `profile-page` class supplies the shared design tokens the shell uses.
  */
 export function AppPage({ active, title, subtitle, breadcrumb, actions, children }: AppPageProps) {
+  const { user } = useAuth()
+  const shellUser = { name: user?.email ?? '', initials: (user?.email ?? '?').slice(0, 2).toUpperCase() }
+
   useEffect(() => {
     const previous = document.title
     document.title = `${title} · Afiya`
@@ -30,7 +33,7 @@ export function AppPage({ active, title, subtitle, breadcrumb, actions, children
 
   return (
     <div className="profile-page app-page">
-      <AppShell active={active} title={title} subtitle={subtitle} breadcrumb={breadcrumb} user={SAMPLE_USER} actions={actions}>
+      <AppShell active={active} title={title} subtitle={subtitle} breadcrumb={breadcrumb} user={shellUser} actions={actions}>
         {children}
       </AppShell>
     </div>

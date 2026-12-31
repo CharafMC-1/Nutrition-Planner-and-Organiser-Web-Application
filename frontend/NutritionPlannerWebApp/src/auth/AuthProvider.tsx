@@ -1,35 +1,55 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { fetchCurrentUser, logout } from '../services/authService'
+import type { AuthUser } from '../services/authService'
 import { AuthContext } from './authContext'
-import { SESSION_STORAGE_KEY, clearSession, readSession, writeSession } from './session'
-import type { SessionUser } from './session'
+import type { AuthStatus } from './authContext'
 
-/** Holds the signed-in user for the whole app and keeps tabs in step. */
+/**
+ * Holds the signed-in user for the whole app. The user is never read from browser storage:
+ * the server decides (GET /auth/me) on load and again whenever the tab regains focus, so an
+ * expired or revoked session is noticed.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(readSession)
+  const [status, setStatus] = useState<AuthStatus>('loading')
+  const [user, setUser] = useState<AuthUser | null>(null)
 
-  const signIn = useCallback((next: SessionUser, remember: boolean) => {
-    writeSession(next, remember)
-    setUser(next)
-  }, [])
-
-  const signOut = useCallback(() => {
-    clearSession()
-    setUser(null)
-  }, [])
-
-  // Signing in or out in another tab (remembered sessions live in localStorage) updates this one.
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === SESSION_STORAGE_KEY || event.key === null) setUser(readSession())
+    let active = true
+
+    async function check(isFirstCheck: boolean) {
+      try {
+        const current = await fetchCurrentUser()
+        if (!active) return
+        setUser(current)
+        setStatus(current ? 'authenticated' : 'unauthenticated')
+      } catch {
+        // The server could not be reached. Can't prove a session, so on first load treat it as
+        // signed out; on a later re-check keep what we had rather than logging out on a blip.
+        if (active && isFirstCheck) setStatus('unauthenticated')
+      }
     }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+
+    void check(true)
+    const onFocus = () => void check(false)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      active = false
+      window.removeEventListener('focus', onFocus)
+    }
   }, [])
 
-  const value = useMemo(
-    () => ({ user, isAuthenticated: user !== null, signIn, signOut }),
-    [user, signIn, signOut],
-  )
+  const signIn = useCallback((next: AuthUser) => {
+    setUser(next)
+    setStatus('authenticated')
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await logout()
+    setUser(null)
+    setStatus('unauthenticated')
+  }, [])
+
+  const value = useMemo(() => ({ status, user, signIn, signOut }), [status, user, signIn, signOut])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
