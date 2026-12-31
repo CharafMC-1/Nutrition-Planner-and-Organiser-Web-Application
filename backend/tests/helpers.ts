@@ -48,3 +48,19 @@ export async function newSession(label = "user") {
 
     return { email, cookie: login.cookie, user: login.body.user };
 }
+
+// Sends a raw (non-JSON) body, e.g. an image.
+export async function apiRaw(method: string, path: string, body: Buffer | string, contentType: string, cookie = "") {
+    const res = await fetch(API_URL + path, {
+        method,
+        headers: { "Content-Type": contentType, ...(cookie ? { Cookie: cookie } : {}) },
+        body: typeof body === "string" ? body : new Uint8Array(body),
+    });
+    return { status: res.status, type: res.headers.get("content-type") ?? "", bytes: Buffer.from(await res.arrayBuffer()) };
+}
+
+// A fully filled body-metrics profile (what onboarding saves through POST /profile).
+export const bodyProfile = (over: Record<string, unknown> = {}) => ({
+    first_name: "Test", last_name: "User", gender: "female",
+    weight_kg: 68.5, height_cm: 165, birthday: "1997-03-14", goal_weight_kg: 62, ...over,
+});

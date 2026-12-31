@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FocusEvent, FormEvent } from 'react'
 import { MailIcon } from '../../pages/Login/icons'
+import { ErrorNotice } from '../App/DataState'
+import { ProfileSaveError } from '../../services/profileService'
 import { CalendarIcon, PhoneIcon } from '../../pages/Profile/icons'
 import {
   SEX_OPTIONS,
@@ -19,12 +21,12 @@ import { SelectField, TextAreaField, TextField } from './ProfileField'
 import type { FieldBinding } from './ProfileField'
 import { ProfilePhoto } from './ProfilePhoto'
 
-type AvatarChange = { kind: 'unchanged' } | { kind: 'new'; file: File; previewUrl: string } | { kind: 'removed' }
+export type AvatarChange = { kind: 'unchanged' } | { kind: 'new'; file: File; previewUrl: string } | { kind: 'removed' }
 
 interface ProfileFormProps {
   saved: UserProfile
-  /** Receives the updated profile and the toast message to show. */
-  onSave: (profile: UserProfile, message: string) => void
+  /** Saves only the changed fields (and the photo change) and resolves with the profile as the server now has it. */
+  onSave: (changes: Partial<EditableProfile>, avatar: AvatarChange) => Promise<UserProfile>
   onDirtyChange: (dirty: boolean) => void
 }
 
@@ -33,7 +35,7 @@ function todayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** Personal profile form. Frontend only: it validates and saves in memory; nothing is sent to a server. */
+/** Personal profile form: validates, then saves to the backend through `onSave`. */
 export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) {
   const ids = useId()
   const fid = (name: string) => `${ids}-${name}`
@@ -42,6 +44,8 @@ export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) 
   const [errors, setErrors] = useState<ProfileFieldErrors>({})
   const [avatar, setAvatar] = useState<AvatarChange>({ kind: 'unchanged' })
   const [avatarError, setAvatarError] = useState<string | undefined>()
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const fieldRefs = useRef<Partial<Record<EditableField, HTMLElement | null>>>({})
 
   const dirty = hasChanges(values, saved) || avatar.kind !== 'unchanged'
@@ -88,11 +92,12 @@ export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) 
     setErrors({})
     setAvatar({ kind: 'unchanged' })
     setAvatarError(undefined)
+    setSaveError(null)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!dirty) return
+    if (!dirty || saving) return
 
     const nextErrors = validateProfile(values)
     setErrors(nextErrors)
@@ -102,22 +107,29 @@ export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) 
       return
     }
 
+    // Send only what changed. Sex and date of birth can't be blanked on the server, so '' is not sent.
     const next = cleanValues(values)
-    const emailUpdated = next.email !== saved.email
-    const profile: UserProfile = {
-      ...saved,
-      ...next,
-      emailVerified: emailUpdated ? false : saved.emailVerified,
-      avatarUrl:
-        avatar.kind === 'new' ? URL.createObjectURL(avatar.file) : avatar.kind === 'removed' ? null : saved.avatarUrl,
+    const changes: Partial<EditableProfile> = {}
+    for (const field of Object.keys(next) as EditableField[]) {
+      if (next[field] === saved[field]) continue
+      if ((field === 'sex' || field === 'dateOfBirth') && next[field] === '') continue
+      Object.assign(changes, { [field]: next[field] })
     }
-    setValues(toValues(profile))
-    setErrors({})
-    setAvatar({ kind: 'unchanged' })
-    onSave(
-      profile,
-      emailUpdated ? `Profile updated. Check ${profile.email} to verify your new address.` : 'Profile updated',
-    )
+
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const profile = await onSave(changes, avatar)
+      setValues(toValues(profile))
+      setErrors({})
+      setAvatar({ kind: 'unchanged' })
+    } catch (error) {
+      const failure = error instanceof ProfileSaveError ? error : new ProfileSaveError('Something went wrong. Please try again.')
+      setErrors((prev) => ({ ...prev, ...failure.fieldErrors }))
+      setSaveError(failure.message)
+    } finally {
+      setSaving(false)
+    }
   }
 
   function bind(name: EditableField): FieldBinding {
@@ -133,13 +145,9 @@ export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) 
     }
   }
 
-  const emailBadge = emailChanged ? null : saved.emailVerified ? (
-    <span className="pf-badge pf-badge--verified">Verified</span>
-  ) : (
-    <span className="pf-badge pf-badge--pending">Unverified</span>
-  )
-  const emailHint =
-    emailChanged && !errors.email ? 'We’ll send a verification link to this address after you save.' : undefined
+  // E-mail verification isn't available yet (no mail service), so no verified/unverified badge or hint is shown.
+  const emailBadge = saved.emailVerified && !emailChanged ? <span className="pf-badge pf-badge--verified">Verified</span> : null
+  const emailHint = undefined
 
   return (
     <form className="pf-card" onSubmit={handleSubmit} noValidate aria-labelledby={fid('title')}>
@@ -154,14 +162,16 @@ export function ProfileForm({ saved, onSave, onDirtyChange }: ProfileFormProps) 
           <button type="button" className="pf-btn pf-btn--secondary" onClick={handleCancel} disabled={!dirty}>
             Cancel
           </button>
-          <button type="submit" className="pf-btn pf-btn--primary" disabled={!dirty}>
-            Save changes
+          <button type="submit" className="pf-btn pf-btn--primary" disabled={!dirty || saving}>
+            {saving ? 'Saving…' : 'Save changes'}
           </button>
         </div>
       </header>
 
       <fieldset className="pf-fieldset">
         <legend className="pf-sr-only">Personal profile</legend>
+
+        {saveError && <ErrorNotice message={saveError} />}
 
         <ProfilePhoto
           initials={initialsOf(values.firstName, values.lastName)}

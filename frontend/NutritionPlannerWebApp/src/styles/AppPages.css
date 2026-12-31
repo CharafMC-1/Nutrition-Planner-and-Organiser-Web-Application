@@ -870,3 +870,30 @@
 .ap-scrollhint.has-more::after {
   opacity: 1;
 }
+
+/* Loading / error notices shared by pages that load data from the backend */
+.ap-state-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fdecec;
+  border: 1px solid #f4c7c7;
+  border-radius: 12px;
+}
+.ap-state-error__retry {
+  flex: none;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--error);
+  background: #fff;
+  border: 1px solid #f4c7c7;
+  border-radius: 999px;
+  cursor: pointer;
+}

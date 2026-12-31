@@ -22,6 +22,17 @@ export function errorHandler(
         });
     }
 
+    // Body-parser problems: malformed JSON, or a body over the size limit
+    const type = (error as { type?: string })?.type;
+
+    if (type === "entity.parse.failed") {
+        return res.status(400).json({ message: "Request body is not valid JSON" });
+    }
+
+    if (type === "entity.too.large") {
+        return res.status(413).json({ message: "Request body is too large" });
+    }
+
     // Unexpected Server Errors
     console.error(error);
 

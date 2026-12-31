@@ -8,7 +8,6 @@ export interface Option<T extends string = string> {
 export const SEX_OPTIONS: Option<Sex>[] = [
   { value: 'female', label: 'Female' },
   { value: 'male', label: 'Male' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
 ]
 
 export const UNIT_OPTIONS: Option<UnitSystem>[] = [
