@@ -1,10 +1,9 @@
-import { DAILY_TARGET, formatNumber, formatLitres } from '../../data/nutrition'
+import { formatNumber, formatLitres } from '../../data/nutrition'
+import { shortDateLabel, todayIso } from '../../services/diaryService'
 import type { Macros } from '../../data/nutrition'
 import { ChevronRightIcon } from '../../pages/Profile/icons'
 import { ChevronLeftIcon } from '../App/icons'
 
-const LOGGED_DAYS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17])
-const TODAY = 17
 const MOODS = [
   { emoji: '😣', label: 'Rough' },
   { emoji: '😕', label: 'Meh' },
@@ -12,32 +11,56 @@ const MOODS = [
   { emoji: '🙂', label: 'Good' },
   { emoji: '😄', label: 'Great' },
 ]
-// December 2026 starts on a Tuesday; the grid starts on Monday (blueprint shows the 30th greyed).
-const CELLS: (number | null)[] = [-1, ...Array.from({ length: 31 }, (_, i) => i + 1)]
+/** Month calendar: pick the diary day; a dot marks days that have meals logged. */
+export function MiniCalendar({ year, month, selected, loggedDays, onSelect, onMonthChange }: {
+  year: number
+  month: number
+  selected: string
+  loggedDays: Set<string>
+  onSelect: (iso: string) => void
+  onMonthChange: (year: number, month: number) => void
+}) {
+  const first = new Date(year, month - 1, 1)
+  const offset = (first.getDay() + 6) % 7 // the grid starts on Monday
+  const daysInMonth = new Date(year, month, 0).getDate()
+  const cells: (number | null)[] = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
+  const today = todayIso()
+  const title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const iso = (day: number) => `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 
-/** December 2026 mini calendar (display only: sample data exists for today). */
-export function MiniCalendar() {
+  function shift(by: number) {
+    const target = new Date(year, month - 1 + by, 1)
+    onMonthChange(target.getFullYear(), target.getMonth() + 1)
+  }
+
   return (
-    <section className="ap-card diary-cal" aria-label="December 2026">
+    <section className="ap-card diary-cal" aria-label={title}>
       <div className="ap-card__head">
-        <h2 className="ap-card__title">December 2026</h2>
+        <h2 className="ap-card__title">{title}</h2>
         <div className="ap-row">
-          <button type="button" className="ap-icon-btn diary-cal__nav" disabled aria-label="Previous month"><ChevronLeftIcon size={13} /></button>
-          <button type="button" className="ap-icon-btn diary-cal__nav" disabled aria-label="Next month"><ChevronRightIcon size={13} /></button>
+          <button type="button" className="ap-icon-btn diary-cal__nav" aria-label="Previous month" onClick={() => shift(-1)}><ChevronLeftIcon size={13} /></button>
+          <button type="button" className="ap-icon-btn diary-cal__nav" aria-label="Next month" onClick={() => shift(1)}><ChevronRightIcon size={13} /></button>
         </div>
       </div>
-      <div className="diary-cal__grid" role="grid">
+      <div className="diary-cal__grid">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
           <span key={i} className="diary-cal__dow">{d}</span>
         ))}
-        {CELLS.map((day, i) =>
-          day === -1 ? (
-            <span key={i} className="diary-cal__day is-muted">30</span>
+        {cells.map((day, i) =>
+          day === null ? (
+            <span key={i} />
           ) : (
-            <span key={i} className={`diary-cal__day${day === TODAY ? ' is-today' : ''}`} aria-current={day === TODAY ? 'date' : undefined}>
+            <button
+              key={i}
+              type="button"
+              className={`diary-cal__day${iso(day) === today ? ' is-today' : ''}${iso(day) === selected ? ' is-selected' : ''}`}
+              aria-current={iso(day) === selected ? 'date' : undefined}
+              aria-label={shortDateLabel(iso(day))}
+              onClick={() => onSelect(iso(day))}
+            >
               {day}
-              {day !== null && LOGGED_DAYS.has(day) && day !== TODAY && <i aria-hidden="true" />}
-            </span>
+              {loggedDays.has(iso(day)) && <i aria-hidden="true" />}
+            </button>
           ),
         )}
       </div>
@@ -45,12 +68,12 @@ export function MiniCalendar() {
   )
 }
 
-export function DaySummary({ totals, waterMl }: { totals: Macros & { kcal: number }; waterMl: number }) {
+export function DaySummary({ totals, targetKcal, waterMl }: { totals: Macros & { kcal: number }; targetKcal: number | null; waterMl: number }) {
   const rows: [string, string][] = [
-    ['Calories', `${formatNumber(totals.kcal)} / ${formatNumber(DAILY_TARGET.kcal)}`],
-    ['Protein', `${totals.protein} g`],
-    ['Carbs', `${totals.carbs} g`],
-    ['Fat', `${totals.fat} g`],
+    ['Calories', targetKcal ? `${formatNumber(totals.kcal)} / ${formatNumber(targetKcal)}` : formatNumber(totals.kcal)],
+    ['Protein', `${Math.round(totals.protein)} g`],
+    ['Carbs', `${Math.round(totals.carbs)} g`],
+    ['Fat', `${Math.round(totals.fat)} g`],
     ['Water', formatLitres(waterMl)],
   ]
   return (

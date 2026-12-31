@@ -31,9 +31,10 @@ export interface Food extends Macros {
   brand: string
   serving: string
   kcal: number
-  calcium: number
-  sugar: number
-  sodium: number
+  /** Only known for some foods; unknown values are not shown. */
+  calcium?: number
+  sugar?: number
+  sodium?: number
   containsLactose?: boolean
   fitsProfile?: boolean
 }
@@ -73,19 +74,9 @@ export function sumEntries(entries: DiaryEntry[]) {
   )
 }
 
-/**
- * Totals for the day. The blueprint's sample items don't quite add up to its own headline figures
- * (1,443 kcal), so totals start at the headline figures and move with whatever the user adds or removes.
- */
+/** Totals of a day's diary entries. */
 export function dayTotals(entries: DiaryEntry[]) {
-  const sample = sumEntries(SAMPLE_DIARY)
-  const now = sumEntries(entries)
-  return {
-    kcal: Math.max(0, BLUEPRINT_TOTALS.kcal + now.kcal - sample.kcal),
-    protein: Math.max(0, BLUEPRINT_TOTALS.protein + now.protein - sample.protein),
-    carbs: Math.max(0, BLUEPRINT_TOTALS.carbs + now.carbs - sample.carbs),
-    fat: Math.max(0, BLUEPRINT_TOTALS.fat + now.fat - sample.fat),
-  }
+  return sumEntries(entries)
 }
 
 export const FOODS: Food[] = [
