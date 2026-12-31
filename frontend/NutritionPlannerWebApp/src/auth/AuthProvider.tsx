@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { UNAUTHORIZED_EVENT } from '../services/api'
 import { fetchCurrentUser, logout } from '../services/authService'
 import type { AuthUser } from '../services/authService'
 import { AuthContext } from './authContext'
@@ -32,10 +33,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void check(true)
     const onFocus = () => void check(false)
+    // Any page request that comes back 401 means the session ended.
+    const onUnauthorized = () => {
+      setUser(null)
+      setStatus('unauthenticated')
+    }
     window.addEventListener('focus', onFocus)
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
     return () => {
       active = false
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
     }
   }, [])
 

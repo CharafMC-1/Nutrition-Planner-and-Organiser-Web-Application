@@ -27,6 +27,7 @@ const LOGIN_ROUTES = {
   register: '/signup',
   forgotPassword: '/forgot-password',
   dashboard: '/dashboard',
+  onboarding: '/onboarding',
   privacy: '/privacy',
   terms: '/terms',
 } as const
@@ -171,7 +172,7 @@ export default function LoginPage() {
 
     try {
       // The server validates the credentials and sets the session cookie; the user comes from it.
-      const user = await login({ email, password: fields.password })
+      const user = await login({ email, password: fields.password, rememberMe })
 
       signIn(user)
       writeStorage(window.localStorage, REMEMBERED_EMAIL_KEY, rememberMe ? email : null)
@@ -179,9 +180,10 @@ export default function LoginPage() {
       setFailedAttempts(0)
       setStatus('success')
 
-      // The backend returns no name or onboarding flag yet, so everyone lands on the dashboard.
-      setToast('Welcome back')
-      window.setTimeout(() => window.location.assign(LOGIN_ROUTES.dashboard), REDIRECT_DELAY_MS)
+      setToast(user.firstName ? `Welcome back, ${user.firstName}` : 'Welcome back')
+      // New accounts finish onboarding first; everyone else goes to the dashboard.
+      const destination = user.onboardingCompleted ? LOGIN_ROUTES.dashboard : LOGIN_ROUTES.onboarding
+      window.setTimeout(() => window.location.assign(destination), REDIRECT_DELAY_MS)
     } catch (error) {
       setStatus('idle')
       const authError =

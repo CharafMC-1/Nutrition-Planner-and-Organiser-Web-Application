@@ -17,11 +17,15 @@ interface AppPageProps {
 
 /**
  * Frame for every signed-in page: the app shell (sidebar, top bar, mobile tab bar) with the
- * signed-in user (the backend only provides their email so far). The `profile-page` class supplies the shared design tokens the shell uses.
+ * signed-in user. The `profile-page` class supplies the shared design tokens the shell uses.
  */
 export function AppPage({ active, title, subtitle, breadcrumb, actions, children }: AppPageProps) {
   const { user } = useAuth()
-  const shellUser = { name: user?.email ?? '', initials: (user?.email ?? '?').slice(0, 2).toUpperCase() }
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
+  const shellUser = {
+    name: fullName || (user?.email ?? ''),
+    initials: (fullName ? fullName.split(' ').map((p) => p[0]).join('') : (user?.email ?? '?')).slice(0, 2).toUpperCase(),
+  }
 
   useEffect(() => {
     const previous = document.title

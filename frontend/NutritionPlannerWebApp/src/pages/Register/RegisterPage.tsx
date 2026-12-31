@@ -34,7 +34,6 @@ import './RegisterPage.css'
  */
 const REGISTER_ROUTES = {
   login: '/login',
-  onboarding: '/welcome', // blueprint screen 05 — "Welcome"
   terms: '/terms',
   privacy: '/privacy',
 } as const
@@ -146,9 +145,8 @@ export default function RegisterPage() {
       })
 
       setStatus('success')
-      const name = result.user?.firstName ?? fields.firstName.trim()
-      setToast(`Welcome to Afiya, ${name}! We've sent a verification link to ${email}.`)
-      window.setTimeout(() => window.location.assign(REGISTER_ROUTES.onboarding), REDIRECT_DELAY_MS)
+      setToast(`Welcome to Afiya, ${result.user.firstName}! Your account is ready: please log in.`)
+      window.setTimeout(() => window.location.assign(REGISTER_ROUTES.login), REDIRECT_DELAY_MS)
     } catch (error) {
       const regError =
         error instanceof RegistrationError
