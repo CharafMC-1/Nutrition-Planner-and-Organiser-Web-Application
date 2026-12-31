@@ -1,24 +1,25 @@
-import { MEAL_LABELS, MEAL_PLATE_TONES, PLANNED_DINNER, sumEntries } from '../../data/nutrition'
+import { MEAL_LABELS, MEAL_PLATE_TONES, sumEntries } from '../../data/nutrition'
 import type { DiaryEntry, MealType } from '../../data/nutrition'
 import { PlusIcon } from '../../pages/Profile/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 import { MealThumb } from '../App/MealThumb'
-import { PencilIcon, TrashIcon, UtensilsIcon } from '../App/icons'
+import { PencilIcon, TrashIcon } from '../App/icons'
 import { RowMenu } from '../App/RowMenu'
 
 interface MealBlockProps {
   meal: MealType
   entries: DiaryEntry[]
+  /** The diary day being viewed (yyyy-mm-dd); the "Add" link opens food search for it. */
+  date: string
   onEdit: (entry: DiaryEntry) => void
   onDelete: (entry: DiaryEntry) => void
-  onLogPlanned: () => void
 }
 
 /** One meal of the food diary: header with total, item table, row menu. */
-export function MealBlock({ meal, entries, onEdit, onDelete, onLogPlanned }: MealBlockProps) {
+export function MealBlock({ meal, entries, date, onEdit, onDelete }: MealBlockProps) {
   const total = sumEntries(entries).kcal
   const times = [...new Set(entries.map((e) => e.time))].join(' · ')
-  const addHref = `${APP_ROUTES.logFood}?meal=${meal}`
+  const addHref = `${APP_ROUTES.logFood}?meal=${meal}&date=${date}`
 
   return (
     <section className="ap-card diary-meal" aria-labelledby={`diary-${meal}`}>
@@ -73,20 +74,6 @@ export function MealBlock({ meal, entries, onEdit, onDelete, onLogPlanned }: Mea
         </table>
       )}
 
-      {entries.length === 0 && meal === 'dinner' && (
-        <div className="diary-planned">
-          <UtensilsIcon size={16} />
-          <span>
-            Planned: <strong>{PLANNED_DINNER.name}</strong> · {PLANNED_DINNER.kcal} kcal
-          </span>
-          <button type="button" className="pf-btn pf-btn--soft pf-btn--sm" onClick={onLogPlanned}>
-            Log planned meal
-          </button>
-          <a className="pf-btn pf-btn--secondary pf-btn--sm" href={addHref}>
-            <PlusIcon size={13} /> Add other
-          </a>
-        </div>
-      )}
     </section>
   )
 }

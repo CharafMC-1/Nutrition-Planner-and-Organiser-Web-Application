@@ -1,28 +1,53 @@
 import { useCallback } from 'react'
-import { SAMPLE_DIARY } from '../data/nutrition'
 import type { DiaryEntry } from '../data/nutrition'
-import { usePersistentState } from './usePersistentState'
+import { addDiaryEntry, fetchDay, removeDiaryEntry, todayIso, updateDiaryEntry } from '../services/diaryService'
+import type { EntryInput } from '../services/diaryService'
+import { useApiData } from './useApiData'
 
-/** Today's food diary. Demo data kept in this browser so the diary, trackers and dashboard agree. */
-export function useDiary() {
-  const [entries, setEntries] = usePersistentState<DiaryEntry[]>('nouri.demo.diary', SAMPLE_DIARY)
+/**
+ * One day of the food diary from the backend (today by default).
+ * The change functions save to the server, then reload the day so entries and totals stay in step.
+ * They throw when saving fails, so the caller can show an error.
+ */
+export function useDiary(date: string = todayIso()) {
+  const { data, failed, loading, reload } = useApiData(() => fetchDay(date), [date])
 
-  /** Adds entries and returns their ids (so a toast can offer Undo). */
-  const addEntries = useCallback(
-    (items: Omit<DiaryEntry, 'id'>[]) => {
-      const stamp = Date.now()
-      const added = items.map((item, i) => ({ ...item, id: `e${stamp}-${i}` }))
-      setEntries((prev) => [...prev, ...added])
-      return added.map((e) => e.id)
+  // While another day is loading, don't show the previous day's entries
+  const current = data && data.date === date ? data : null
+
+  const addEntry = useCallback(
+    async (input: EntryInput) => {
+      const entry = await addDiaryEntry(date, input)
+      reload()
+      return entry
     },
-    [setEntries],
+    [date, reload],
   )
-  const removeEntries = useCallback((ids: string[]) => setEntries((prev) => prev.filter((e) => !ids.includes(e.id))), [setEntries])
   const updateEntry = useCallback(
-    (id: string, changes: Partial<Omit<DiaryEntry, 'id'>>) =>
-      setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, ...changes } : e))),
-    [setEntries],
+    async (id: string, input: EntryInput) => {
+      const entry = await updateDiaryEntry(id, input)
+      reload()
+      return entry
+    },
+    [reload],
+  )
+  const removeEntry = useCallback(
+    async (id: string) => {
+      await removeDiaryEntry(id)
+      reload()
+    },
+    [reload],
   )
 
-  return { entries, addEntries, updateEntry, removeEntries, restore: setEntries }
+  return {
+    entries: current?.entries ?? ([] as DiaryEntry[]),
+    totals: current?.totals ?? { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+    targets: current?.targets ?? null,
+    loading: loading || (!failed && current === null),
+    failed,
+    reload,
+    addEntry,
+    updateEntry,
+    removeEntry,
+  }
 }

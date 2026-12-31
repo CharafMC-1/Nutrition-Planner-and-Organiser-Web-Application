@@ -1,17 +1,20 @@
 import { useCallback, useState } from 'react'
 import { AppPage } from '../../components/App/AppPage'
 import { ConfirmDialog } from '../../components/App/ConfirmDialog'
-import { DemoNote } from '../../components/App/DemoNote'
+import { ErrorNotice, LoadingBlock } from '../../components/App/DataState'
 import { DaySummary, MiniCalendar, NotesAndMood } from '../../components/Food/DiarySidebar'
 import type { DayNote } from '../../components/Food/DiarySidebar'
 import { FoodFormDialog } from '../../components/Food/FoodFormDialog'
 import { MealBlock } from '../../components/Food/MealBlock'
 import { SuccessToast } from '../../components/Profile/SuccessToast'
-import { MEAL_TYPES, PLANNED_DINNER, TODAY_SHORT, YESTERDAY_ENTRIES, dayTotals } from '../../data/nutrition'
+import { MEAL_TYPES } from '../../data/nutrition'
 import type { DiaryEntry } from '../../data/nutrition'
+import { useApiData } from '../../hooks/useApiData'
 import { useDiary } from '../../hooks/useDiary'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { useWater } from '../../hooks/useWater'
+import { addDays, copyDiaryDay, displayToServerTime, fetchRange, shortDateLabel, todayIso } from '../../services/diaryService'
+import type { EntryInput } from '../../services/diaryService'
 import { PlusIcon, RefreshIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import '../../styles/FoodPages.css'
@@ -21,81 +24,111 @@ interface ToastState {
   undo?: () => void
 }
 
-/** Food Diary — blueprint screen 26 (PDF p. 38). */
+const SAVE_ERROR = 'Couldn’t save that change. Please try again.'
+
+function asInput(entry: DiaryEntry): EntryInput {
+  const { id: _id, time, ...rest } = entry
+  void _id
+  return { ...rest, time: displayToServerTime(time) }
+}
+
+/** Food Diary: one day of meals, loaded from and saved to the backend. */
 export default function FoodDiaryPage() {
-  const { entries, addEntries, updateEntry, removeEntries, restore } = useDiary()
+  const [date, setDate] = useState(todayIso)
+  const [view, setView] = useState(() => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) }))
+  const { entries, totals, targets, loading, failed, reload, addEntry, updateEntry, removeEntry } = useDiary(date)
   const { totalMl } = useWater()
-  const [note, setNote] = usePersistentState<DayNote>('nouri.demo.diary-note', {
-    mood: 3,
-    text: 'Felt full after lunch, skipped the afternoon coffee.',
-  })
+  const [note, setNote] = usePersistentState<DayNote>(`afiya.diary-note.${date}`, { mood: 2, text: '' })
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
   const [deleting, setDeleting] = useState<DiaryEntry | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const dismissToast = useCallback(() => setToast(null), [])
 
-  /** Applies a change and shows a toast whose Undo puts the diary back exactly as it was. */
-  function withUndo(message: string, change: () => void) {
-    const before = entries
-    change()
-    setToast({ message, undo: () => restore(before) })
+  const monthStart = `${view.year}-${String(view.month).padStart(2, '0')}-01`
+  const monthEnd = `${view.year}-${String(view.month).padStart(2, '0')}-${new Date(view.year, view.month, 0).getDate()}`
+  const range = useApiData(() => fetchRange(monthStart, monthEnd), [monthStart, entries.length, totals.kcal])
+  const loggedDays = new Set((range.data ?? []).filter((d) => d.kcal > 0).map((d) => d.date))
+
+  const isToday = date === todayIso()
+
+  function pickDate(iso: string) {
+    setDate(iso)
+    setView({ year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)) })
   }
 
-  function logPlannedDinner() {
-    const { name, kcal, protein, carbs, fat, time } = PLANNED_DINNER
-    withUndo(`Logged to Dinner · ${kcal} kcal`, () => addEntries([{ meal: 'dinner', time, name, portion: '1 plate', kcal, protein, carbs, fat }]))
-  }
-
-  /** Copies only what isn't in the diary yet, so pressing it again never duplicates meals. */
-  function copyYesterday() {
-    const missing = YESTERDAY_ENTRIES.filter((item) => !entries.some((e) => e.meal === item.meal && e.name === item.name))
-    if (missing.length === 0) {
-      setToast({ message: 'Yesterday’s items are already in your diary' })
-      return
+  /** Runs a change on the server; shows a toast with Undo on success, an error toast otherwise. */
+  async function change(message: string, work: () => Promise<void>, undo?: () => Promise<void>) {
+    try {
+      await work()
+      setToast({
+        message,
+        undo: undo ? () => void undo().catch(() => setToast({ message: SAVE_ERROR })) : undefined,
+      })
+    } catch {
+      setToast({ message: SAVE_ERROR })
     }
-    withUndo(`Copied ${missing.length} item${missing.length === 1 ? '' : 's'} from yesterday`, () => addEntries(missing))
+  }
+
+  async function copyPreviousDay() {
+    try {
+      const copied = await copyDiaryDay(addDays(date, -1), date)
+      reload()
+      setToast({ message: copied === 0 ? 'Nothing new to copy from the day before' : `Copied ${copied} item${copied === 1 ? '' : 's'} from the day before` })
+    } catch {
+      setToast({ message: SAVE_ERROR })
+    }
   }
 
   function confirmDelete() {
     if (!deleting) return
-    const { id, name } = deleting
+    const removed = deleting
     setDeleting(null)
-    withUndo(`${name} removed`, () => removeEntries([id]))
+    void change(`${removed.name} removed`, () => removeEntry(removed.id), async () => {
+      await addEntry(asInput(removed))
+      setToast({ message: `${removed.name} restored` })
+    })
+  }
+
+  function saveEdit(values: Pick<DiaryEntry, 'name' | 'portion' | 'kcal' | 'protein' | 'carbs' | 'fat'>) {
+    if (!editing) return
+    const before = editing
+    setEditing(null)
+    void change('Food updated', async () => void (await updateEntry(before.id, { ...asInput(before), ...values })), async () => {
+      await updateEntry(before.id, asInput(before))
+      setToast({ message: 'Change undone' })
+    })
   }
 
   return (
     <AppPage
       active="foodDiary"
       title="Food Diary"
-      breadcrumb={[{ label: 'Food Diary', href: APP_ROUTES.foodDiary }, { label: TODAY_SHORT }]}
+      breadcrumb={[{ label: 'Food Diary', href: APP_ROUTES.foodDiary }, { label: isToday ? 'Today' : shortDateLabel(date) }]}
       actions={
         <>
-          <button type="button" className="pf-btn pf-btn--secondary" aria-label="Copy yesterday" onClick={copyYesterday}>
-            <RefreshIcon size={15} /> <span className="ap-hide-sm">Copy yesterday</span>
+          <button type="button" className="pf-btn pf-btn--secondary" aria-label="Copy previous day" onClick={copyPreviousDay}>
+            <RefreshIcon size={15} /> <span className="ap-hide-sm">Copy previous day</span>
           </button>
-          <a className="pf-btn pf-btn--primary" href={APP_ROUTES.logFood}>
+          <a className="pf-btn pf-btn--primary" href={`${APP_ROUTES.logFood}?date=${date}`}>
             <PlusIcon size={16} /> Add food
           </a>
         </>
       }
     >
-      <DemoNote>Sample data from the design. Changes stay in this browser and aren&rsquo;t sent to a server.</DemoNote>
+      {failed && <ErrorNotice message="We couldn’t load your food diary." onRetry={reload} />}
       <div className="diary-grid">
         <div className="ap-stack">
-          {MEAL_TYPES.map((meal) => (
-            <MealBlock
-              key={meal}
-              meal={meal}
-              entries={entries.filter((e) => e.meal === meal)}
-              onEdit={setEditing}
-              onDelete={setDeleting}
-              onLogPlanned={logPlannedDinner}
-            />
-          ))}
+          {loading && !failed ? (
+            <LoadingBlock label="Loading your diary…" height={320} />
+          ) : (
+            MEAL_TYPES.map((meal) => (
+              <MealBlock key={meal} meal={meal} date={date} entries={entries.filter((e) => e.meal === meal)} onEdit={setEditing} onDelete={setDeleting} />
+            ))
+          )}
         </div>
         <div className="ap-stack">
-          <MiniCalendar />
-          <DaySummary totals={dayTotals(entries)} waterMl={totalMl} />
+          <MiniCalendar year={view.year} month={view.month} selected={date} loggedDays={loggedDays} onSelect={pickDate} onMonthChange={(year, month) => setView({ year, month })} />
+          <DaySummary totals={totals} targetKcal={targets?.calories ?? null} waterMl={totalMl} />
           <NotesAndMood note={note} onChange={setNote} />
         </div>
       </div>
@@ -106,13 +139,10 @@ export default function FoodDiaryPage() {
         submitLabel="Save changes"
         initial={editing ?? { name: '', portion: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }}
         onCancel={() => setEditing(null)}
-        onSubmit={(values) => {
-          if (editing) withUndo('Food updated', () => updateEntry(editing.id, values))
-          setEditing(null)
-        }}
+        onSubmit={saveEdit}
       />
       <ConfirmDialog open={deleting !== null} title="Delete this meal log?" confirmLabel="Delete" onCancel={() => setDeleting(null)} onConfirm={confirmDelete}>
-        “{deleting?.name}, {deleting?.portion}” will be removed from today&rsquo;s diary. Totals update immediately.
+        “{deleting?.name}, {deleting?.portion}” will be removed from this day&rsquo;s diary. Totals update immediately.
       </ConfirmDialog>
       <SuccessToast message={toast?.message ?? null} onDismiss={dismissToast} action={toast?.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />
     </AppPage>
