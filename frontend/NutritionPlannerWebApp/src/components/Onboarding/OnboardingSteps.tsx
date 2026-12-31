@@ -110,7 +110,7 @@ export function GoalStep({ draft, errors, update }: StepProps) {
         {GOALS.map((g) => (
           <button key={g.id} type="button" role="radio" aria-checked={draft.goal === g.id} className="onb-goal" onClick={() => update({ goal: g.id, targetKg: defaultTarget(g.id, current) })}>
             <span className="onb-goal__icon">{g.icon}</span>
-            <span><strong>{g.title}</strong><small>{g.text}</small></span>
+            <span className="onb-goal__text"><strong>{g.title}</strong><small>{g.text}</small></span>
             <span className="onb-goal__radio" aria-hidden="true" />
           </button>
         ))}
@@ -176,7 +176,7 @@ export function ActivityStep({ draft, update }: StepProps) {
     <div className="onb-goals" role="radiogroup" aria-label="Activity level">
       {ACTIVITIES.map((a) => (
         <button key={a.id} type="button" role="radio" aria-checked={draft.activity === a.id} className="onb-goal" onClick={() => update({ activity: a.id })}>
-          <span><strong>{a.title}</strong><small>{a.text}</small></span>
+          <span className="onb-goal__text"><strong>{a.title}</strong><small>{a.text}</small></span>
           <span className="onb-goal__radio" aria-hidden="true" />
         </button>
       ))}
@@ -194,7 +194,7 @@ function PickGrid({ items, picked, label, onToggle }: { items: ReferenceItem[]; 
     <div className="onb-goals" role="group" aria-label={label}>
       {items.map((item) => (
         <button key={item.id} type="button" role="checkbox" aria-checked={picked.includes(item.id)} className="onb-goal" onClick={() => onToggle(item.id)}>
-          <span><strong>{item.name}</strong>{item.description && <small>{item.description}</small>}</span>
+          <span className="onb-goal__text"><strong>{item.name}</strong>{item.description && <small>{item.description}</small>}</span>
           <span className="onb-goal__radio" aria-hidden="true" />
         </button>
       ))}
