@@ -94,14 +94,14 @@ export const FOODS: Food[] = [
   { id: 'f12', name: 'Red lentil soup', brand: 'Afiya plan', serving: '1 bowl', kcal: 310, protein: 18, carbs: 44, fat: 6, calcium: 60, sugar: 6, sodium: 480, fitsProfile: true },
 ]
 
-/** Newest first, like the log on the water page. */
-export const SAMPLE_WATER_LOG = [
-  { id: 'w4', ml: 500, label: 'Water', time: '1:10 PM' },
-  { id: 'w3', ml: 250, label: 'Green tea', time: '10:45 AM' },
-  { id: 'w2', ml: 500, label: 'Water', time: '9:00 AM' },
-  { id: 'w1', ml: 250, label: 'Water', time: '7:30 AM' },
-]
-export type WaterEntry = (typeof SAMPLE_WATER_LOG)[number]
+/** One drink in the water log (newest first on the water page). */
+export interface WaterEntry {
+  id: string
+  ml: number
+  label: string
+  /** Display time, e.g. "1:10 PM". */
+  time: string
+}
 
 /** Mon Dec 14 – Sun Dec 20. `today` is Thursday. */
 export const WEEK_DAYS = [
