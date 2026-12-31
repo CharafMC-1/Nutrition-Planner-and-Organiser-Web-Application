@@ -73,9 +73,9 @@
 }
 .onb-goal[aria-checked='true'] { border-color: var(--guava); background: var(--guava-50); box-shadow: 0 0 0 3px var(--guava-100); }
 .onb-goal__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--guava-deep); background: var(--guava-100); border-radius: 12px; }
-.onb-goal span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.onb-goal__text { flex: 1; display: flex; flex-direction: column; text-align: left; }
 .onb-goal small { font-size: 12px; color: var(--muted); }
-.onb-goal__radio { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; }
+.onb-goal__radio { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; }
 .onb-goal[aria-checked='true'] .onb-goal__radio { border-color: var(--guava); background: radial-gradient(var(--guava) 45%, transparent 50%); }
 .onb-hint-empty { margin: 14px 0 0; }
 .onb-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 22px; }
