@@ -105,7 +105,9 @@ export async function findPersonalByUserId(userId: number) {
                 (s.avatar IS NOT NULL) AS has_avatar,
                 s.avatar_updated_at,
                 p.gender AS sex,
-                p.birthday AS date_of_birth
+                p.birthday AS date_of_birth,
+                p.height_cm, p.weight_kg, p.goal_weight_kg,
+                (p.id IS NOT NULL) AS has_body_profile
          FROM UserAccount a
          LEFT JOIN UserSettings s ON s.user_id = a.id
          LEFT JOIN UserProfile p ON p.user_id = a.id

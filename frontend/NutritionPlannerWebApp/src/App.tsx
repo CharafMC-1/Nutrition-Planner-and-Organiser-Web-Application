@@ -16,7 +16,7 @@ import MonthlyPlanPage from './pages/Plans/MonthlyPlanPage'
 import PlanConfigPage from './pages/Plans/PlanConfigPage'
 import PlanGeneratorPage from './pages/Plans/PlanGeneratorPage'
 import WeeklyPlanPage from './pages/Plans/WeeklyPlanPage'
-import NutritionGoalsPage from './pages/Onboarding/NutritionGoalsPage'
+import OnboardingPage from './pages/Onboarding/OnboardingPage'
 import HistoryPage from './pages/Progress/HistoryPage'
 import ProgressPage from './pages/Progress/ProgressPage'
 import RegisterPage from './pages/Register/RegisterPage'
@@ -24,7 +24,7 @@ import CalorieTrackerPage from './pages/Tracker/CalorieTrackerPage'
 import MacroTrackerPage from './pages/Tracker/MacroTrackerPage'
 import WaterTrackerPage from './pages/Tracker/WaterTrackerPage'
 
-// Signed-in pages. Each is wrapped in RequireAuth (a no-op in demo mode).
+// Signed-in pages. Each is wrapped in RequireAuth (signed-in users who haven't finished onboarding are sent there first).
 const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   '/settings/personal': () => <ProfilePage />,
   '/settings': () => <ProfilePage />,
@@ -35,7 +35,7 @@ const PROTECTED_PAGES: Record<string, () => ReactNode> = {
   [APP_ROUTES.water]: () => <WaterTrackerPage />,
   [APP_ROUTES.foodDiary]: () => <FoodDiaryPage />,
   [APP_ROUTES.logFood]: () => <FoodSearchPage />,
-  [APP_ROUTES.nutritionGoals]: () => <NutritionGoalsPage />,
+  [APP_ROUTES.nutritionGoals]: () => <OnboardingPage />,
   [APP_ROUTES.progress]: () => <ProgressPage />,
   [APP_ROUTES.history]: () => <HistoryPage />,
   [APP_ROUTES.planGenerator]: () => <PlanGeneratorPage />,
@@ -78,7 +78,7 @@ function App() {
   const unavailablePublic = UNAVAILABLE_PUBLIC_PAGES[path]
   if (unavailableApp) return <RequireAuth><ComingSoonPage {...unavailableApp} /></RequireAuth>
   if (unavailablePublic) return <ComingSoonPage title={unavailablePublic} />
-  if (protectedPage) return <RequireAuth>{protectedPage()}</RequireAuth>
+  if (protectedPage) return <RequireAuth allowUnfinishedOnboarding={path === APP_ROUTES.nutritionGoals}>{protectedPage()}</RequireAuth>
   return <LoginPage />
 }
 

@@ -67,6 +67,11 @@ function toPersonalView(row: any) {
         units: row.units,
         timeZone: row.time_zone ?? "",
         bio: row.bio ?? "",
+        // Body measurements (null until onboarding saves them)
+        heightCm: row.height_cm,
+        weightKg: row.weight_kg,
+        goalWeightKg: row.goal_weight_kg,
+        hasBodyProfile: row.has_body_profile,
         hasAvatar: row.has_avatar,
         avatarVersion: row.avatar_updated_at ? new Date(row.avatar_updated_at).getTime() : null
     };

@@ -73,9 +73,9 @@
 }
 .onb-goal[aria-checked='true'] { border-color: var(--guava); background: var(--guava-50); box-shadow: 0 0 0 3px var(--guava-100); }
 .onb-goal__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--guava-deep); background: var(--guava-100); border-radius: 12px; }
-.onb-goal span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.onb-goal__text { flex: 1; display: flex; flex-direction: column; text-align: left; }
 .onb-goal small { font-size: 12px; color: var(--muted); }
-.onb-goal__radio { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; }
+.onb-goal__radio { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; }
 .onb-goal[aria-checked='true'] .onb-goal__radio { border-color: var(--guava); background: radial-gradient(var(--guava) 45%, transparent 50%); }
 .onb-hint-empty { margin: 14px 0 0; }
 .onb-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 22px; }
@@ -133,3 +133,19 @@
   .onb-goals, .onb-fields { grid-template-columns: 1fr; }
   .onb-footer { flex-wrap: wrap; }
 }
+
+/* Steps 5-8: picking chips, adding foods, summary list */
+.onb-sub { margin: 22px 0 10px; }
+.onb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.onb-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--ink); background: var(--white); border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer;
+}
+.onb-chip[aria-checked='true'], .onb-chip.is-on { color: var(--guava-deep); background: #fff1f4; border-color: var(--guava); }
+.onb-chip button { padding: 0 2px; font: inherit; font-size: 16px; line-height: 1; color: inherit; background: none; border: 0; cursor: pointer; }
+.onb-add { display: flex; gap: 8px; }
+.onb-add .ap-input { flex: 1; min-width: 0; }
+.onb-summary { margin: 0; display: grid; gap: 0; }
+.onb-summary div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.onb-summary dt { color: var(--muted); }
+.onb-summary dd { margin: 0; font-weight: 600; text-align: right; }
