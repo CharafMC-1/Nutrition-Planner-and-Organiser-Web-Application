@@ -48,7 +48,7 @@ export function OnboardingShell({ step, eyebrow, title, hint, aside, footer, chi
           </div>
           <strong>{percent}%</strong>
         </div>
-        <a className="ap-link onb-top__exit" href={APP_ROUTES.dashboard}><XIcon size={13} /> Save &amp; exit</a>
+        <a className="ap-link onb-top__exit" href={APP_ROUTES.logout}><XIcon size={13} /> Save &amp; exit</a>
       </header>
 
       <div className="onb-body">
