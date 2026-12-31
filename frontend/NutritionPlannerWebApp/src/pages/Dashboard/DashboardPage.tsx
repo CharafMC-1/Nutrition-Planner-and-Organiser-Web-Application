@@ -27,8 +27,10 @@ export default function DashboardPage() {
   const remaining = DAILY_TARGET.kcal - dayTotals(entries).kcal
 
   function addGlass() {
-    water.add(GLASS_ML)
-    setToast(`+${GLASS_ML} ml added`)
+    water.add(GLASS_ML).then(
+      () => setToast(`+${GLASS_ML} ml added`),
+      () => setToast('Couldn’t save that. Please try again.'),
+    )
   }
 
   return (
@@ -59,7 +61,7 @@ export default function DashboardPage() {
             <CurrentPlan />
           </div>
           <div className="ap-stack">
-            <WaterCard totalMl={water.totalMl} onAdd={addGlass} />
+            <WaterCard totalMl={water.totalMl} goalMl={water.goalMl} onAdd={addGlass} />
             <QuickActions />
           </div>
         </div>

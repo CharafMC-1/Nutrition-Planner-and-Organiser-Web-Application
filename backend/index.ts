@@ -13,6 +13,7 @@ import foodPreferenceRoutes from "./modules/FoodPreferences/routes.ts";
 import ingredientsRoutes from "./modules/Ingredients/routes.ts";
 import diaryRoutes from "./modules/Diary/routes.ts";
 import foodsRoutes from "./modules/Foods/routes.ts";
+import waterRoutes from "./modules/Water/routes.ts";
 
 //built routes end
 const app = express();
@@ -42,6 +43,7 @@ app.use("/diseases", diseaseRoutes);
 app.use("/nutrition-goals", nutritionGoalRoutes);
 app.use("/diary", diaryRoutes);
 app.use("/foods", foodsRoutes);
+app.use("/water", waterRoutes);
 app.use("/food-preferences", foodPreferenceRoutes);
 app.use("/ingredients", ingredientsRoutes);
 

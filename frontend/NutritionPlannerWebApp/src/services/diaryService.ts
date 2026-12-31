@@ -67,7 +67,7 @@ export function shortDateLabel(iso: string): string {
 
 // ── times ("08:15" on the server, "8:15 AM" on screen) ─────────────────────
 
-function toDisplayTime(time: string | null): string {
+export function displayTime(time: string | null): string {
   if (!time) return ''
   const [h, m] = time.split(':').map(Number)
   return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
@@ -104,7 +104,7 @@ function toEntry(dto: EntryDto): DiaryEntry {
     protein: Number(dto.protein),
     carbs: Number(dto.carbs),
     fat: Number(dto.fat),
-    time: toDisplayTime(dto.time),
+    time: displayTime(dto.time),
   }
 }
 

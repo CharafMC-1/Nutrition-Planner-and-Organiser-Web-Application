@@ -37,7 +37,7 @@ export default function FoodDiaryPage() {
   const [date, setDate] = useState(todayIso)
   const [view, setView] = useState(() => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) }))
   const { entries, totals, targets, loading, failed, reload, addEntry, updateEntry, removeEntry } = useDiary(date)
-  const { totalMl } = useWater()
+  const { totalMl } = useWater(date)
   const [note, setNote] = usePersistentState<DayNote>(`afiya.diary-note.${date}`, { mood: 2, text: '' })
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
   const [deleting, setDeleting] = useState<DiaryEntry | null>(null)

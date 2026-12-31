@@ -1,21 +1,51 @@
 import { useCallback } from 'react'
-import { SAMPLE_WATER_LOG } from '../data/nutrition'
-import type { WaterEntry } from '../data/nutrition'
-import { usePersistentState } from './usePersistentState'
+import { nowServerTime, todayIso } from '../services/diaryService'
+import { addWaterEntry, fetchWaterDay, removeWaterEntry, saveWaterReminders } from '../services/waterService'
+import type { WaterDay } from '../services/waterService'
+import { useApiData } from './useApiData'
 
-/** Today's drinks. Demo data kept in this browser so the water page and the dashboard card agree. */
-export function useWater() {
-  const [log, setLog] = usePersistentState<WaterEntry[]>('nouri.demo.water', SAMPLE_WATER_LOG)
-  const totalMl = log.reduce((sum, entry) => sum + entry.ml, 0)
+/** Used until the first response arrives, and for people who have no nutrition goal yet. */
+const FALLBACK_GOAL_ML = 2000
+
+/**
+ * One day of water (today by default) from the backend.
+ * `add` and `remove` save to the server and update the day from its answer; they throw if saving fails.
+ */
+export function useWater(date: string = todayIso()) {
+  const { data, failed, loading, reload, setData } = useApiData(() => fetchWaterDay(date), [date])
+  const day: WaterDay | null = data && data.date === date ? data : null
 
   const add = useCallback(
-    (ml: number, label = 'Water') => {
-      const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-      setLog((prev) => [{ id: `w${Date.now()}${prev.length}`, ml, label, time }, ...prev])
+    async (ml: number, label = 'Water') => {
+      setData(await addWaterEntry(date, ml, label, nowServerTime()))
     },
-    [setLog],
+    [date, setData],
   )
-  const remove = useCallback((id: string) => setLog((prev) => prev.filter((e) => e.id !== id)), [setLog])
+  const remove = useCallback(
+    async (id: string) => {
+      setData(await removeWaterEntry(id))
+    },
+    [setData],
+  )
+  const setReminders = useCallback(
+    async (enabled: boolean) => {
+      await saveWaterReminders(enabled)
+      reload()
+    },
+    [reload],
+  )
 
-  return { log, totalMl, add, remove }
+  return {
+    log: day?.log ?? [],
+    totalMl: day?.totalMl ?? 0,
+    goalMl: day?.goalMl ?? FALLBACK_GOAL_ML,
+    remainingMl: day?.remainingMl ?? FALLBACK_GOAL_ML,
+    remindersEnabled: day?.remindersEnabled ?? true,
+    loading: loading || (!failed && day === null),
+    failed,
+    reload,
+    add,
+    remove,
+    setReminders,
+  }
 }

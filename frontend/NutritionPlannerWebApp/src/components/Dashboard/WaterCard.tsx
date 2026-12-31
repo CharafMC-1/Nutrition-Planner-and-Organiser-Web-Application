@@ -1,12 +1,12 @@
-import { DAILY_TARGET, formatLitres } from '../../data/nutrition'
+import { formatLitres } from '../../data/nutrition'
 import { PlusIcon } from '../../pages/Profile/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 
 const SEGMENTS = 10
 
 /** Water progress as 10 blocks; "+" adds a 250 ml glass (same data as the Water page). */
-export function WaterCard({ totalMl, onAdd }: { totalMl: number; onAdd: () => void }) {
-  const filled = Math.min(SEGMENTS, Math.round((totalMl / DAILY_TARGET.waterMl) * SEGMENTS))
+export function WaterCard({ totalMl, goalMl, onAdd }: { totalMl: number; goalMl: number; onAdd: () => void }) {
+  const filled = Math.min(SEGMENTS, Math.round((totalMl / goalMl) * SEGMENTS))
   return (
     <section className="ap-card dash-water" aria-labelledby="dash-water-title">
       <div className="ap-card__head">
@@ -17,7 +17,7 @@ export function WaterCard({ totalMl, onAdd }: { totalMl: number; onAdd: () => vo
             </a>
           </h2>
           <p className="ap-card__sub">
-            {formatLitres(totalMl)} of {formatLitres(DAILY_TARGET.waterMl)}
+            {formatLitres(totalMl)} of {formatLitres(goalMl)}
           </p>
         </div>
         <button type="button" className="ap-icon-btn" onClick={onAdd} aria-label="Add a 250 ml glass of water">
