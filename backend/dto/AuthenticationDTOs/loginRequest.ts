@@ -11,7 +11,10 @@ export const LoginRequest = z.object({
 
     password: z.string()
         .min(1)
-        .max(128)
+        .max(128),
+
+    // "Remember me": keeps the session for 30 days instead of 12 hours
+    rememberMe: z.boolean().optional().default(false)
 
 });
 

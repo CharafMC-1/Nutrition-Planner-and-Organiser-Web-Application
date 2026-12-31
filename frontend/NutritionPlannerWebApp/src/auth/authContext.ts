@@ -1,12 +1,16 @@
 import { createContext, useContext } from 'react'
-import type { SessionUser } from './session'
+import type { AuthUser } from '../services/authService'
+
+/** `loading` until the server has answered "who is signed in?" for the first time. */
+export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 
 export interface AuthState {
-  user: SessionUser | null
-  isAuthenticated: boolean
-  /** Call after a successful login. `remember` keeps the session for 30 days. */
-  signIn: (user: SessionUser, remember: boolean) => void
-  signOut: () => void
+  status: AuthStatus
+  user: AuthUser | null
+  /** Call after the backend accepted a login (it has set the session cookie). */
+  signIn: (user: AuthUser) => void
+  /** Ends the session on the server first; rejects if the server could not be reached. */
+  signOut: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
