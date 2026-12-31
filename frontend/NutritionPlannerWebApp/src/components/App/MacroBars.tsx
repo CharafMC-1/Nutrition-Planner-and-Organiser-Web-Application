@@ -1,4 +1,4 @@
-import { DAILY_TARGET, pct } from '../../data/nutrition'
+import { pct } from '../../data/nutrition'
 import type { Macros } from '../../data/nutrition'
 import { ProgressBar } from './ProgressBar'
 import type { BarTone } from './ProgressBar'
@@ -9,8 +9,8 @@ const ROWS: { key: keyof Macros; label: string; tone: BarTone }[] = [
   { key: 'fat', label: 'Fat', tone: 'green' },
 ]
 
-/** Protein / carbs / fat progress against the daily targets. */
-export function MacroBars({ totals }: { totals: Macros }) {
+/** Protein / carbs / fat progress against the user's daily targets (grams). */
+export function MacroBars({ totals, targets }: { totals: Macros; targets: Macros }) {
   return (
     <div className="ap-macros">
       {ROWS.map(({ key, label, tone }) => (
@@ -18,10 +18,10 @@ export function MacroBars({ totals }: { totals: Macros }) {
           <div className="ap-macros__head">
             <span>{label}</span>
             <span>
-              <strong>{totals[key]}</strong> / {DAILY_TARGET[key]} g
+              <strong>{Math.round(totals[key])}</strong> / {targets[key]} g
             </span>
           </div>
-          <ProgressBar value={pct(totals[key], DAILY_TARGET[key])} tone={tone} label={`${label} progress`} />
+          <ProgressBar value={pct(totals[key], targets[key])} tone={tone} label={`${label} progress`} />
         </div>
       ))}
     </div>

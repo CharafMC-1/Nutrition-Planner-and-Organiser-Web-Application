@@ -1,10 +1,10 @@
-import { WEEK_DAYS } from '../../data/nutrition'
+import type { WeekDay } from '../../services/diaryService'
 
 /** Mon–Sun selector with a mini progress underline (blueprint "week day selector"). */
-export function DayStrip({ selected, onSelect, progress }: { selected: number; onSelect: (index: number) => void; progress: number[] }) {
+export function DayStrip({ days, selected, onSelect, progress }: { days: WeekDay[]; selected: number; onSelect: (index: number) => void; progress: number[] }) {
   return (
     <div className="ap-days" role="tablist" aria-label="Day of the week">
-      {WEEK_DAYS.map((day, i) => (
+      {days.map((day, i) => (
         <button
           key={day.key}
           type="button"

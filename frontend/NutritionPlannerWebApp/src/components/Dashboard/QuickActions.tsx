@@ -16,10 +16,9 @@ export function QuickActions() {
           </a>
         </li>
         <li>
-          {/* Weight tracking (blueprint screen 30) isn't built yet, so this stays inactive. */}
-          <button type="button" disabled title="Weight tracking isn’t available yet">
+          <a href={APP_ROUTES.progress}>
             <CalendarIcon size={15} /> Log weight
-          </button>
+          </a>
         </li>
         <li>
           <a href={APP_ROUTES.planGenerator}>

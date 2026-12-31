@@ -1,37 +1,12 @@
-import { useState } from 'react'
-import { CheckIcon } from '../../pages/Login/icons'
+import { MEAL_LABELS, MEAL_PLATE_TONES, MEAL_TYPES, sumEntries } from '../../data/nutrition'
+import type { DiaryEntry } from '../../data/nutrition'
+import { PlusIcon } from '../../pages/Profile/icons'
 import { APP_ROUTES } from '../../pages/Profile/routes'
 import { MealThumb } from '../App/MealThumb'
-import type { PlateTone } from '../App/MealThumb'
 
-interface PlannedMeal {
-  id: string
-  slot: string
-  name: string
-  macros: string
-  kcal: number
-  tone: PlateTone
-  eaten: boolean
-}
-
-const MEALS: PlannedMeal[] = [
-  { id: 'b', slot: 'Breakfast · 7:30 AM', name: 'Overnight oats with berries & almonds', macros: 'P 18g · C 58g · F 12g', kcal: 420, tone: 'cream', eaten: true },
-  { id: 'l', slot: 'Lunch · 1:00 PM', name: 'Grilled salmon quinoa bowl', macros: 'P 38g · C 52g · F 20g', kcal: 560, tone: 'sage', eaten: true },
-  { id: 's', slot: 'Snack · 4:30 PM', name: 'Apple slices with almond butter', macros: 'P 5g · C 24g · F 11g', kcal: 210, tone: 'rose', eaten: false },
-  { id: 'd', slot: 'Dinner · 7:30 PM', name: 'Lemon herb chicken with roasted veg', macros: 'P 46g · C 48g · F 19g', kcal: 610, tone: 'sky', eaten: false },
-]
-
-/** Today's planned meals; the circle marks a meal as eaten (kept on this page only). */
-export function TodayMeals() {
-  const [eaten, setEaten] = useState(() => new Set(MEALS.filter((m) => m.eaten).map((m) => m.id)))
-
-  function toggle(id: string) {
-    setEaten((prev) => {
-      const next = new Set(prev)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
-  }
+/** Today's meals as logged in the food diary, one row per meal. */
+export function TodayMeals({ entries }: { entries: DiaryEntry[] }) {
+  const meals = MEAL_TYPES.map((meal) => ({ meal, items: entries.filter((e) => e.meal === meal) })).filter((m) => m.items.length > 0)
 
   return (
     <section className="ap-card" aria-labelledby="dash-meals-title">
@@ -39,35 +14,41 @@ export function TodayMeals() {
         <h2 id="dash-meals-title" className="ap-card__title">
           Today&rsquo;s meals
         </h2>
-        <a className="ap-link" href={APP_ROUTES.planDay}>
-          View plan →
+        <a className="ap-link" href={APP_ROUTES.foodDiary}>
+          Open diary →
         </a>
       </div>
-      <ul className="dash-meals">
-        {MEALS.map((meal) => (
-          <li key={meal.id} className="dash-meal">
-            <MealThumb tone={meal.tone} size={46} />
-            <div className="dash-meal__text">
-              <span className="dash-meal__slot">{meal.slot}</span>
-              <strong>{meal.name}</strong>
-              <span className="dash-meal__macros">{meal.macros}</span>
-            </div>
-            <div className="dash-meal__kcal">
-              <strong>{meal.kcal}</strong>
-              <span>kcal</span>
-            </div>
-            <button
-              type="button"
-              className="dash-meal__check"
-              aria-pressed={eaten.has(meal.id)}
-              aria-label={`${eaten.has(meal.id) ? 'Unmark' : 'Mark'} ${meal.name} as eaten`}
-              onClick={() => toggle(meal.id)}
-            >
-              <CheckIcon size={12} strokeWidth={3} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {meals.length === 0 ? (
+        <div className="ap-state">
+          <h3>Nothing logged yet</h3>
+          <p>Meals you add to your food diary today show up here.</p>
+          <a className="pf-btn pf-btn--soft" href={APP_ROUTES.logFood}>
+            <PlusIcon size={14} /> Log food
+          </a>
+        </div>
+      ) : (
+        <ul className="dash-meals">
+          {meals.map(({ meal, items }) => {
+            const total = sumEntries(items)
+            return (
+              <li key={meal} className="dash-meal">
+                <MealThumb tone={MEAL_PLATE_TONES[meal]} size={46} />
+                <div className="dash-meal__text">
+                  <span className="dash-meal__slot">{[MEAL_LABELS[meal], items[0].time].filter(Boolean).join(' · ')}</span>
+                  <strong>{items.map((i) => i.name).join(', ')}</strong>
+                  <span className="dash-meal__macros">
+                    P {Math.round(total.protein)}g · C {Math.round(total.carbs)}g · F {Math.round(total.fat)}g
+                  </span>
+                </div>
+                <div className="dash-meal__kcal">
+                  <strong>{Math.round(total.kcal)}</strong>
+                  <span>kcal</span>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

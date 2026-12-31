@@ -221,3 +221,28 @@ export async function setFoodFavourite(key: string, on: boolean): Promise<void> 
 }
 
 export type { MealType }
+
+// ── weeks ─────────────────────────────────────────────────────────────────
+
+export interface WeekDay {
+  key: string
+  short: string
+  date: number
+  iso: string
+}
+
+/** Monday of the week that contains `iso`. */
+export function mondayOf(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return addDays(iso, -((new Date(y, m - 1, d).getDay() + 6) % 7))
+}
+
+/** Monday to Sunday of the week that contains `iso`. */
+export function weekDays(iso: string): WeekDay[] {
+  const monday = mondayOf(iso)
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(monday, i)
+    const [y, m, d] = day.split('-').map(Number)
+    return { key: day, short: new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short' }), date: d, iso: day }
+  })
+}

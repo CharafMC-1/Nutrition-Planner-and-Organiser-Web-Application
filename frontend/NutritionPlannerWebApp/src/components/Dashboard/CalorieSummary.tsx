@@ -1,27 +1,32 @@
-import { BURNED_KCAL, DAILY_TARGET, TODAY_LABEL, caloriesRemaining, dayTotals, formatNumber, pct } from '../../data/nutrition'
+import { formatNumber, pct } from '../../data/nutrition'
 import type { DiaryEntry } from '../../data/nutrition'
+import { sumEntries } from '../../data/nutrition'
+import type { DayTargets } from '../../services/diaryService'
 import { MacroBars } from '../App/MacroBars'
 import { Ring } from '../App/Ring'
-import { FlameIcon } from '../../pages/Profile/icons'
 import { TargetIcon, UtensilsIcon } from '../App/icons'
+import { CheckCircleIcon } from '../../pages/Login/icons'
 
-/** Dashboard hero: remaining-calories ring, target / eaten / burned tiles and macro bars. */
-export function CalorieSummary({ entries }: { entries: DiaryEntry[] }) {
-  const totals = dayTotals(entries)
-  const remaining = DAILY_TARGET.kcal - totals.kcal
-  const overBudget = caloriesRemaining(totals.kcal) < 0
+const TODAY_LABEL = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+
+/** Dashboard hero: remaining-calories ring, target / eaten / left tiles and macro bars (today's real totals). */
+export function CalorieSummary({ entries, targets }: { entries: DiaryEntry[]; targets: DayTargets }) {
+  const totals = sumEntries(entries)
+  const eaten = Math.round(totals.kcal)
+  const remaining = targets.calories - eaten
+  const overBudget = remaining < 0
   const tiles = [
-    { label: 'Target', value: DAILY_TARGET.kcal, icon: <TargetIcon size={14} />, tone: 'guava' },
-    { label: 'Eaten', value: totals.kcal, icon: <UtensilsIcon size={14} />, tone: 'mango' },
-    { label: 'Burned', value: BURNED_KCAL, icon: <FlameIcon size={14} />, tone: 'red' },
+    { label: 'Target', value: targets.calories, icon: <TargetIcon size={14} />, tone: 'guava' },
+    { label: 'Eaten', value: eaten, icon: <UtensilsIcon size={14} />, tone: 'mango' },
+    { label: overBudget ? 'Over' : 'Left', value: Math.abs(remaining), icon: <CheckCircleIcon size={14} />, tone: overBudget ? 'red' : 'green' },
   ]
 
   return (
     <section className="ap-card dash-calories" aria-labelledby="dash-cal-title">
-      <Ring value={pct(totals.kcal, DAILY_TARGET.kcal)} size={150} stroke={16} label={remaining < 0 ? `Over target by ${formatNumber(-remaining)} kcal` : `${formatNumber(remaining)} kcal remaining`}>
-        <span className="dash-calories__ring-label">{remaining < 0 ? 'Over by' : 'Remaining'}</span>
+      <Ring value={pct(eaten, targets.calories)} size={150} stroke={16} label={overBudget ? `Over target by ${formatNumber(-remaining)} kcal` : `${formatNumber(remaining)} kcal remaining`}>
+        <span className="dash-calories__ring-label">{overBudget ? 'Over by' : 'Remaining'}</span>
         <strong className="dash-calories__ring-value">{formatNumber(Math.abs(remaining))}</strong>
-        <span className="dash-calories__ring-label">of {formatNumber(DAILY_TARGET.kcal)} kcal</span>
+        <span className="dash-calories__ring-label">of {formatNumber(targets.calories)} kcal</span>
       </Ring>
 
       <div className="dash-calories__body">
@@ -45,7 +50,7 @@ export function CalorieSummary({ entries }: { entries: DiaryEntry[] }) {
             </div>
           ))}
         </div>
-        <MacroBars totals={totals} />
+        <MacroBars totals={totals} targets={targets} />
       </div>
     </section>
   )
