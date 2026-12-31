@@ -34,7 +34,10 @@ function asInput(entry: DiaryEntry): EntryInput {
 
 /** Food Diary: one day of meals, loaded from and saved to the backend. */
 export default function FoodDiaryPage() {
-  const [date, setDate] = useState(todayIso)
+  const [date, setDate] = useState(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('date')
+    return fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso()
+  })
   const [view, setView] = useState(() => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) }))
   const { entries, totals, targets, loading, failed, reload, addEntry, updateEntry, removeEntry } = useDiary(date)
   const { totalMl } = useWater(date)

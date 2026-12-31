@@ -1,13 +1,17 @@
 import { useCallback, useMemo, useState } from 'react'
 import { AppPage } from '../../components/App/AppPage'
 import { BarChart } from '../../components/App/BarChart'
-import { DemoNote } from '../../components/App/DemoNote'
+import { ErrorNotice, LoadingBlock } from '../../components/App/DataState'
 import { SegmentedControl } from '../../components/App/SegmentedNav'
 import { DownloadIcon, FilterIcon, SearchIcon } from '../../components/App/icons'
 import { SuccessToast } from '../../components/Profile/SuccessToast'
-import { DAILY_TARGET, formatNumber } from '../../data/nutrition'
-import { HISTORY } from '../../data/history'
-import type { DayStatus, HistoryDay } from '../../data/history'
+import { formatNumber } from '../../data/nutrition'
+import { statusFor } from '../../data/history'
+import type { DayStatus } from '../../data/history'
+import { useApiData } from '../../hooks/useApiData'
+import { addDays, shortDateLabel, todayIso } from '../../services/diaryService'
+import { fetchHistory } from '../../services/progressService'
+import type { HistoryRow } from '../../services/progressService'
 import { CalendarIcon, ChevronRightIcon } from '../Profile/icons'
 import { APP_ROUTES } from '../Profile/routes'
 import '../../styles/ProgressPages.css'
@@ -15,17 +19,23 @@ import '../../styles/ProgressPages.css'
 const PAGE_SIZE = 9
 const VIEWS = ['Table', 'Chart'] as const
 const RANGES = [
-  { label: 'Dec 1 – Dec 17', days: 17 },
+  { label: 'Last 30 days', days: 30 },
   { label: 'Last 14 days', days: 14 },
   { label: 'Last 7 days', days: 7 },
+  { label: 'Last 90 days', days: 90 },
 ]
+
+interface HistoryDay extends HistoryRow {
+  waterL: number
+  status: DayStatus
+}
 const STATUSES: ('All' | DayStatus)[] = ['All', 'On target', 'Under', 'Over', 'In progress']
 const BADGE: Record<DayStatus, string> = { 'In progress': 'blue', 'On target': 'green', Under: 'mango', Over: 'red' }
-const dayLabel = (d: HistoryDay) => `${d.weekday}, Dec ${d.date}`
+const dayLabel = (d: HistoryDay) => shortDateLabel(d.date)
 
 function toCsv(rows: HistoryDay[]) {
   const head = ['Date', 'Calories', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'Water (L)', 'Meals', 'Status']
-  const lines = rows.map((d) => [`2026-12-${String(d.date).padStart(2, '0')}`, d.kcal, d.protein, d.carbs, d.fat, d.waterL, `${d.meals}/4`, d.status].join(','))
+  const lines = rows.map((d) => [d.date, d.kcal, d.protein, d.carbs, d.fat, d.waterL, `${d.meals}/4`, d.status].join(','))
   return [head.join(','), ...lines].join('\n')
 }
 
@@ -33,6 +43,13 @@ function toCsv(rows: HistoryDay[]) {
 export default function HistoryPage() {
   const [query, setQuery] = useState('')
   const [range, setRange] = useState(0)
+  const today = todayIso()
+  const history = useApiData(() => fetchHistory(addDays(today, -(RANGES[range].days - 1)), today), [range])
+  const targetKcal = history.data?.targetCalories ?? null
+  const all = useMemo<HistoryDay[]>(
+    () => (history.data?.days ?? []).map((d) => ({ ...d, waterL: d.waterMl / 1000, status: statusFor(d.kcal, targetKcal, d.date === today) })),
+    [history.data, targetKcal, today],
+  )
   const [status, setStatus] = useState<(typeof STATUSES)[number]>('All')
   const [view, setView] = useState<(typeof VIEWS)[number]>('Table')
   const [page, setPage] = useState(1)
@@ -41,17 +58,15 @@ export default function HistoryPage() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return HISTORY.slice(0, RANGES[range].days).filter(
-      (d) => (status === 'All' || d.status === status) && (q === '' || `${dayLabel(d)} ${d.status}`.toLowerCase().includes(q)),
-    )
-  }, [query, range, status])
+    return all.filter((d) => (status === 'All' || d.status === status) && (q === '' || `${dayLabel(d)} ${d.status}`.toLowerCase().includes(q)))
+  }, [all, query, status])
 
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const current = Math.min(page, pages)
   const visible = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
-  const filtered = query !== '' || status !== 'All' || range !== 0
+  const filtered = query !== '' || status !== 'All'
 
-  const tracked = HISTORY.slice(0, RANGES[range].days)
+  const tracked = all
   const avg = (pick: (d: HistoryDay) => number) => Math.round(tracked.reduce((s, d) => s + pick(d), 0) / Math.max(1, tracked.length))
   const onTarget = tracked.filter((d) => d.status === 'On target').length
   const tiles = [
@@ -77,16 +92,15 @@ export default function HistoryPage() {
 
   function clearFilters() {
     setQuery('')
-    setRange(0)
     setStatus('All')
     setPage(1)
   }
 
-  const bars = [...rows].reverse().map((d) => ({ label: String(d.date), segments: [{ value: d.kcal, color: d.status === 'Over' ? '#d64545' : '#ff5c8a' }] }))
+  const bars = [...rows].reverse().map((d) => ({ label: d.date.slice(8), segments: [{ value: d.kcal, color: d.status === 'Over' ? '#d64545' : '#ff5c8a' }] }))
+  const chartMax = Math.max(2200, Math.ceil(Math.max(targetKcal ?? 0, ...rows.map((d) => d.kcal)) / 500) * 500)
 
   return (
     <AppPage active="reports" title="Nutrition History" breadcrumb={[{ label: 'Reports', href: APP_ROUTES.reports }, { label: 'History' }]}>
-      <DemoNote>Sample history. Dec 9–17 follow the design; earlier days are placeholder values.</DemoNote>
       <div className="hist-filters">
         <label className="hist-search">
           <SearchIcon size={15} />
@@ -115,8 +129,18 @@ export default function HistoryPage() {
         ))}
       </div>
 
+      {history.failed && <ErrorNotice message="We couldn’t load your history." onRetry={history.reload} />}
+      {history.loading && !history.failed && <LoadingBlock label="Loading your history…" height={240} />}
+      {history.data && (
       <section className="ap-card ap-card--flush" aria-label="Tracked days">
-        {rows.length === 0 ? (
+        {all.length === 0 ? (
+          <div className="ap-state">
+            <span className="ap-state__icon"><CalendarIcon size={22} /></span>
+            <h3>No days logged in this period</h3>
+            <p>Meals you add to your food diary show up here, one row per day.</p>
+            <a className="pf-btn pf-btn--soft" href={APP_ROUTES.foodDiary}>Open food diary</a>
+          </div>
+        ) : rows.length === 0 ? (
           <div className="ap-state">
             <span className="ap-state__icon"><SearchIcon size={22} /></span>
             <h3>No days match your filters</h3>
@@ -125,7 +149,7 @@ export default function HistoryPage() {
           </div>
         ) : view === 'Chart' ? (
           <div className="hist-chart">
-            <BarChart bars={bars} max={2200} ticks={[0, 550, 1100, 1650, 2200]} goal={{ value: DAILY_TARGET.kcal, label: `target ${formatNumber(DAILY_TARGET.kcal)}` }} height={260} description="Calories per tracked day" />
+            <BarChart bars={bars} max={chartMax} ticks={[0, chartMax / 4, chartMax / 2, (chartMax * 3) / 4, chartMax]} goal={targetKcal ? { value: targetKcal, label: `target ${formatNumber(targetKcal)}` } : undefined} height={260} description="Calories per tracked day" />
           </div>
         ) : (
           <table className="ap-table hist-table">
@@ -135,22 +159,23 @@ export default function HistoryPage() {
             <tbody>
               {visible.map((d) => (
                 <tr key={d.date}>
-                  <td data-label="Date"><a href={APP_ROUTES.foodDiary} className="hist-table__date">{dayLabel(d)}</a></td>
+                  <td data-label="Date"><a href={`${APP_ROUTES.foodDiary}?date=${d.date}`} className="hist-table__date">{dayLabel(d)}</a></td>
                   <td data-label="Calories"><strong className="ap-tnum">{formatNumber(d.kcal)}</strong></td>
-                  <td className="hist-table__bar"><span className="ap-bar" role="img" aria-label={`${Math.round((d.kcal / DAILY_TARGET.kcal) * 100)}% of target`}><span className={`ap-bar__fill ${d.status === 'Over' ? 'hist-over' : 'ap-bar__fill--guava'}`} style={{ width: `${Math.min(100, (d.kcal / (DAILY_TARGET.kcal * 1.2)) * 100)}%` }} /></span></td>
-                  <td data-label="Protein" className="ap-tnum">{d.protein} g</td>
-                  <td data-label="Carbs" className="ap-tnum">{d.carbs} g</td>
-                  <td data-label="Fat" className="ap-tnum">{d.fat} g</td>
+                  <td className="hist-table__bar"><span className="ap-bar" role="img" aria-label={targetKcal ? `${Math.round((d.kcal / targetKcal) * 100)}% of target` : 'calories'}><span className={`ap-bar__fill ${d.status === 'Over' ? 'hist-over' : 'ap-bar__fill--guava'}`} style={{ width: `${targetKcal ? Math.min(100, (d.kcal / (targetKcal * 1.2)) * 100) : 0}%` }} /></span></td>
+                  <td data-label="Protein" className="ap-tnum">{Math.round(d.protein)} g</td>
+                  <td data-label="Carbs" className="ap-tnum">{Math.round(d.carbs)} g</td>
+                  <td data-label="Fat" className="ap-tnum">{Math.round(d.fat)} g</td>
                   <td data-label="Water" className="ap-tnum">{d.waterL.toFixed(1)} L</td>
                   <td data-label="Meals" className="ap-tnum">{d.meals}/4</td>
                   <td data-label="Status"><span className={`ap-badge ap-badge--${BADGE[d.status]} ap-badge--dot`}>{d.status}</span></td>
-                  <td><a href={APP_ROUTES.foodDiary} className="ap-icon-btn hist-table__go" aria-label={`Open ${dayLabel(d)} in the food diary`}><ChevronRightIcon size={14} /></a></td>
+                  <td><a href={`${APP_ROUTES.foodDiary}?date=${d.date}`} className="ap-icon-btn hist-table__go" aria-label={`Open ${dayLabel(d)} in the food diary`}><ChevronRightIcon size={14} /></a></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </section>
+      )}
 
       {rows.length > 0 && view === 'Table' && (
         <div className="hist-pager">
