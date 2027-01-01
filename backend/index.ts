@@ -7,6 +7,7 @@ import authRoutes from "./modules/authentication/routes.ts";
 import UserProfileRoutes from "./modules/UserProfile/routes.ts";
 import UserAllergiesRoutes from "./modules/Allergies/routes.ts";
 import diseaseRoutes from "./modules/Diseases/routes.ts";
+import mealAnalysisRoutes from "./modules/MealAnalysis/routes.ts";
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -31,6 +32,7 @@ app.use("/auth", authRoutes);
 app.use("/profile", UserProfileRoutes);
 app.use("/allergies", UserAllergiesRoutes);
 app.use("/diseases", diseaseRoutes);
+app.use("/ai", mealAnalysisRoutes);
 
 
 
